@@ -11,7 +11,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.DiveLog.DayNight"
-        tools:targetApi="baklava">
+        tools:targetApi="37">
         <activity
             android:name=".MainActivity"
             android:exported="true"

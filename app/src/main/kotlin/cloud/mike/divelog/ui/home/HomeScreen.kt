@@ -16,7 +16,7 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,8 +60,8 @@ fun HomeScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val importSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val backupSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val importSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val backupSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val snackbarHostState = remember { SnackbarHostState() }
 
     fun showImport() = scope.launch { importSheetState.show() }
