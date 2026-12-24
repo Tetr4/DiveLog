@@ -45,6 +45,7 @@ fun DiveListItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
         leadingContent = {
             LeadingImage {
                 when (val profile = dive.profile) {
@@ -53,7 +54,7 @@ fun DiveListItem(
                 }
             }
         },
-        headlineContent = { Headline(location = dive.location, time = dive.startTime, number = dive.number) },
+        content = { Headline(location = dive.location, time = dive.startTime, number = dive.number) },
         supportingContent = { Infoline(duration = dive.duration, maxDepthMeters = dive.maxDepthMeters) },
         trailingContent = { DiveNumber(dive.number) },
     )
