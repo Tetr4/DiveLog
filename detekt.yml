@@ -15,35 +15,18 @@ exceptions:
     # Allow top level catch all handlers
     active: false
 
-performance:
-  SpreadOperator:
-    # This is optimised since Kotlin 1.1.60
-    active: false
-
 ktlint:
-  MaximumLineLength:
-    # Use style rule instead
-    active: false
-  FinalNewline:
-    # This is just annoying
-    active: false
-  # New in ktlint 2 and at odds with the existing code style
+  # Allow composable arguments on their own lines
   FunctionSignature:
     active: false
+  # Allow data class arguments on their own lines
   ClassSignature:
     active: false
+  # Prefer functions or composables for structure instead of newlines within blocks
   BlankLineBetweenWhenConditions:
     active: false
-  TrailingCommaOnCallSite:
-    active: true
-  TrailingCommaOnDeclarationSite:
-    active: true
 
 style:
-  MaxLineLength:
-    maxLineLength: 120
-  NewLineAtEndOfFile:
-    active: false
   MagicNumber:
     # This is fine, e.g. for accessing by index
     active: false

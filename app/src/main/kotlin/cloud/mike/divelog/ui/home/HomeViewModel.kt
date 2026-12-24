@@ -33,7 +33,7 @@ data class HomeState(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
-    private val diveRepo: DiveRepository,
+    diveRepo: DiveRepository,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")

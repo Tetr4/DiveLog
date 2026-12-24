@@ -15,5 +15,5 @@ val dataModule = persistenceModule + bluetoothModule + module {
     singleOf(::DiveComputerProvider) bind DeviceProvider::class
     singleOf(::DiveRepository)
     singleOf(::Importer)
-    singleOf(::BackupService)
+    single { BackupService(get()) } // Koin does not support constructor injection with default params
 }

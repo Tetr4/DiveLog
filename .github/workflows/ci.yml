@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run Detekt
-        run: ./gradlew detekt
+        run: ./gradlew detektDebug detektDebugUnitTest
 
   test:
     runs-on: ubuntu-latest

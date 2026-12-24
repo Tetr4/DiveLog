@@ -111,8 +111,7 @@ private suspend fun Connection.sendCommand(payload: ByteArray): ByteArray {
         0x01,
         (payload.size + 1).toByte(),
         0x00,
-        *payload,
-    )
+    ) + payload
     // 0: 01 # ?
     // 1: FF # ?
     // 2: SS # Packet size
@@ -141,8 +140,7 @@ private suspend fun Connection.writeFrames(payload: ByteArray) {
         byteArrayOf(
             chunks.size.toByte(),
             index.toByte(),
-            *chunk,
-        )
+        ) + chunk
     }
     frames.forEach { write(serialPort, it) }
 }

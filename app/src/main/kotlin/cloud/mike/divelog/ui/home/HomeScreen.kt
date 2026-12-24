@@ -60,8 +60,14 @@ fun HomeScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val importSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
-    val backupSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val importSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    val backupSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
     val snackbarHostState = remember { SnackbarHostState() }
 
     fun showImport() = scope.launch { importSheetState.show() }

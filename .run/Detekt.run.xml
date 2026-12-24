@@ -10,7 +10,9 @@
       </option>
       <option name="taskNames">
         <list>
-          <option value="detekt" />
+          <option value="detektDebug" />
+          <option value="--auto-correct" />
+          <option value="detektDebugUnitTest" />
           <option value="--auto-correct" />
         </list>
       </option>
