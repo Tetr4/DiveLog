@@ -1,7 +1,6 @@
 package cloud.mike.divelog.ui.detail
 
 import androidx.compose.runtime.Immutable
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cloud.mike.divelog.data.dives.Dive
@@ -45,7 +44,7 @@ data class DetailState(
 )
 
 class DetailViewModel(
-    private val savedStateHandle: SavedStateHandle,
+    private val route: DetailRoute,
     private val diveRepo: DiveRepository,
     private val errorService: ErrorService,
 ) : ViewModel() {
@@ -67,7 +66,7 @@ class DetailViewModel(
     fun fetchDive() {
         observeJob?.cancel()
         observeJob = viewModelScope.launch {
-            diveRepo.getDiveStream(savedStateHandle.diveId)
+            diveRepo.getDiveStream(route.diveId)
                 .onStart {
                     diveState.update { DiveState.Loading }
                 }

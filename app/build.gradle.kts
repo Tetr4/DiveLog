@@ -4,6 +4,7 @@ import java.time.format.DateTimeFormatter
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 val versionCodeProp = providers.gradleProperty("version.code").get().toInt()
@@ -84,7 +85,10 @@ dependencies {
     implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("androidx.activity:activity-compose:1.13.1")
-    implementation("androidx.navigation:navigation-compose:2.10.2")
+    implementation("androidx.navigation3:navigation3-runtime:1.2.2")
+    implementation("androidx.navigation3:navigation3-ui:1.2.2")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0")
     implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.paging:paging-compose:3.5.3")
 
