@@ -88,8 +88,6 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.paging:paging-compose:3.5.3")
 
-    // TODO Implement TimePickerDialog once BOM is updated to Material3:1.4.0
-    // https://issuetracker.google.com/issues/288311426
     // Compose (https://developer.android.com/jetpack/compose/bom/bom-mapping)
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")

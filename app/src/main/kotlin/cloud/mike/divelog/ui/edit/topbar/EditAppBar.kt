@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +24,6 @@ import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.edit.DiveState
 import cloud.mike.divelog.ui.spacing
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditDiveAppBar(
     diveState: DiveState,

@@ -17,9 +17,6 @@
     <string name="duration_picker_label_hours">Hours</string>
     <string name="duration_picker_label_minutes">Minutes</string>
     <string name="duration_picker_title">Enter duration</string>
-    <string name="time_picker_button_select_input_mode">Switch to text input mode</string>
-    <string name="time_picker_button_select_picker_mode">Switch to touch input mode</string>
-    <string name="time_picker_title">Select time</string>
 
     <!-- Home -->
     <string name="home_button_add_dive">Add dive</string>

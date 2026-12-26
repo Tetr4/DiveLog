@@ -17,9 +17,6 @@
     <string name="duration_picker_label_hours">Stunden</string>
     <string name="duration_picker_label_minutes">Minuten</string>
     <string name="duration_picker_title">Dauer eingeben</string>
-    <string name="time_picker_button_select_input_mode">Zur Texteingabe wechseln</string>
-    <string name="time_picker_button_select_picker_mode">Zu Berührungseingabe wechseln</string>
-    <string name="time_picker_title">Zeit auswählen</string>
 
     <!-- Home -->
     <string name="home_button_add_dive">Tauchgang hinzufügen</string>
