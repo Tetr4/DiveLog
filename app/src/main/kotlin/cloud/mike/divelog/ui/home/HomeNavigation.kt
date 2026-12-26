@@ -1,7 +1,5 @@
 package cloud.mike.divelog.ui.home
 
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -16,10 +14,8 @@ fun NavGraphBuilder.homeScreen(
 ) {
     composable(HOME_ROUTE) {
         val viewModel: HomeViewModel = koinViewModel()
-        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         val diveItems = viewModel.dives.collectAsLazyPagingItems()
         HomeScreen(
-            uiState = uiState,
             diveItems = diveItems,
             onShowDetail = onShowDetail,
             onShowAdd = onShowAdd,

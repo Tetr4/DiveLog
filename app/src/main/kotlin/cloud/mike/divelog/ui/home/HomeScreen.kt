@@ -50,7 +50,6 @@ private val dragHandleVerticalPadding = 22.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    uiState: HomeState,
     diveItems: LazyPagingItems<DiveItem>,
     onShowDetail: (Dive) -> Unit,
     onShowAdd: () -> Unit,
@@ -90,7 +89,6 @@ fun HomeScreen(
                 .padding(innerPadding),
             diveItems = diveItems,
             onDiveClicked = onShowDetail,
-            query = uiState.query,
             onQueryChanged = onSearch,
         )
     }
@@ -109,7 +107,6 @@ fun HomeScreen(
 fun SearchableList(
     diveItems: LazyPagingItems<DiveItem>,
     onDiveClicked: (Dive) -> Unit,
-    query: String,
     onQueryChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -118,9 +115,8 @@ fun SearchableList(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SearchView(
-            value = query,
-            onValueChange = onQueryChanged,
             placeholder = stringResource(R.string.home_placeholder_search),
+            onSearch = onQueryChanged,
         )
         Spacer(Modifier.height(8.dp))
         if (App.SHOW_FILTERS) {
@@ -189,7 +185,6 @@ private fun Preview() {
     )
     DiveTheme {
         HomeScreen(
-            uiState = HomeState(),
             diveItems = MutableStateFlow(pagingData).collectAsLazyPagingItems(),
             onShowDetail = {},
             onShowAdd = {},
