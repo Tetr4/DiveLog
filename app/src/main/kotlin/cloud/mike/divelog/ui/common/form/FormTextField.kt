@@ -5,11 +5,14 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -22,17 +25,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cloud.mike.divelog.ui.DiveTheme
 
 /** This should look similar to textfields in the Google Calendar app. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     placeholder: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -43,57 +43,49 @@ fun FormTextField(
     suffix: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    inputTransformation: InputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
+    onKeyboardAction: KeyboardActionHandler? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
 ) {
     val textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface)
 
     BasicTextField(
-        value = value,
+        state = state,
         modifier = modifier
             .semantics { contentDescription = placeholder }
             .defaultMinSize(
                 minWidth = OutlinedTextFieldDefaults.MinWidth,
                 minHeight = 48.dp,
             ),
-        onValueChange = onValueChange,
         enabled = enabled,
         readOnly = readOnly,
+        inputTransformation = inputTransformation,
         textStyle = textStyle,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
+        onKeyboardAction = onKeyboardAction,
         interactionSource = interactionSource,
-        singleLine = singleLine,
-        maxLines = maxLines,
-        minLines = minLines,
-        decorationBox = @Composable { innerTextField ->
-            OutlinedTextFieldDefaults.DecorationBox(
-                contentPadding = PaddingValues(vertical = 16.dp),
-                value = value,
-                visualTransformation = visualTransformation,
-                innerTextField = innerTextField,
-                placeholder = { Text(placeholder) },
-                leadingIcon = leadingIcon,
-                trailingIcon = trailingIcon,
-                prefix = prefix,
-                suffix = suffix,
-                supportingText = supportingText,
-                singleLine = singleLine,
-                enabled = enabled,
-                isError = isError,
-                interactionSource = interactionSource,
-                colors = colors,
-                container = { },
-            )
-        },
+        lineLimits = lineLimits,
+        decorator = OutlinedTextFieldDefaults.decorator(
+            state = state,
+            enabled = enabled,
+            lineLimits = lineLimits,
+            outputTransformation = null,
+            interactionSource = interactionSource,
+            placeholder = { Text(placeholder) },
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            prefix = prefix,
+            suffix = suffix,
+            supportingText = supportingText,
+            isError = isError,
+            colors = colors,
+            contentPadding = PaddingValues(vertical = 16.dp),
+            container = { },
+        ),
     )
 }
 
@@ -103,8 +95,7 @@ fun FormTextField(
 private fun PreviewPlaceholder() {
     DiveTheme {
         FormTextField(
-            value = "",
-            onValueChange = {},
+            state = rememberTextFieldState(),
             placeholder = "Placeholder",
         )
     }
@@ -116,8 +107,7 @@ private fun PreviewPlaceholder() {
 private fun PreviewError() {
     DiveTheme {
         FormTextField(
-            value = "123",
-            onValueChange = {},
+            state = rememberTextFieldState("123"),
             placeholder = "Placeholder",
             isError = true,
             trailingIcon = { Icon(Icons.Default.Error, "Error") },
@@ -131,8 +121,7 @@ private fun PreviewError() {
 private fun Preview() {
     DiveTheme {
         FormTextField(
-            value = "Lorem Ipsum",
-            onValueChange = {},
+            state = rememberTextFieldState("Lorem Ipsum"),
             placeholder = "Placeholder",
         )
     }

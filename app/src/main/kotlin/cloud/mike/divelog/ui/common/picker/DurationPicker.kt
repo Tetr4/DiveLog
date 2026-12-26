@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -26,8 +29,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,8 +39,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -61,8 +63,7 @@ fun DurationPicker(
         Column {
             HoursField(
                 modifier = Modifier.focusRequester(hoursFocusRequester),
-                value = state.hoursText,
-                onValueChange = { state.hoursText = it },
+                state = state.hoursText,
                 onFocusMinutes = { minutesFocusRequester.requestFocus() },
             )
             Label(stringResource(R.string.duration_picker_label_hours))
@@ -71,8 +72,7 @@ fun DurationPicker(
         Column {
             MinutesField(
                 modifier = Modifier.focusRequester(minutesFocusRequester),
-                value = state.minutesText,
-                onValueChange = { state.minutesText = it },
+                state = state.minutesText,
                 onFocusHours = { hoursFocusRequester.requestFocus() },
             )
             Label(stringResource(R.string.duration_picker_label_minutes))
@@ -82,8 +82,7 @@ fun DurationPicker(
 
 @Composable
 private fun HoursField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
+    state: TextFieldState,
     onFocusMinutes: () -> Unit,
     modifier: Modifier,
 ) {
@@ -91,36 +90,24 @@ private fun HoursField(
     PickerField(
         modifier = modifier
             .semantics { this.contentDescription = contentDescription }
-            .onKeyEvent { event ->
-                // Always focus next field on key press
-                if (event.isDigit) onFocusMinutes()
+            .onPreviewKeyEvent { event ->
+                // Focus next field after a value was entered
+                if (event.isDigit && event.type == KeyEventType.KeyUp) onFocusMinutes()
                 false
             },
-        value = value,
-        onValueChange = { newValue ->
-            when {
-                !newValue.text.isDigitsOnly() -> Unit
-                newValue.text.length > 1 -> {
-                    val truncated = newValue.copy(text = newValue.text.take(1))
-                    onValueChange(truncated)
-                }
-                else -> onValueChange(newValue)
-            }
-        },
+        state = state,
+        maxDigits = 1,
         keyboardOptions = KeyboardOptions(
             imeAction = ImeAction.Next,
             keyboardType = KeyboardType.Number,
         ),
-        keyboardActions = KeyboardActions(
-            onNext = { onFocusMinutes() },
-        ),
+        onKeyboardAction = { onFocusMinutes() },
     )
 }
 
 @Composable
 private fun MinutesField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
+    state: TextFieldState,
     onFocusHours: () -> Unit,
     modifier: Modifier,
 ) {
@@ -130,23 +117,15 @@ private fun MinutesField(
             .semantics { this.contentDescription = contentDescription }
             .onPreviewKeyEvent { event ->
                 // Focus previous field on delete key press on empty field
-                val switchFocus = event.isDelete && value.selection.start == 0
+                val isDeletePressed = event.isDelete && event.type == KeyEventType.KeyDown
+                val switchFocus = isDeletePressed && state.selection.start == 0
                 if (switchFocus) {
                     onFocusHours()
                 }
                 switchFocus
             },
-        value = value,
-        onValueChange = { newValue ->
-            when {
-                !newValue.text.isDigitsOnly() -> Unit
-                newValue.text.length > 2 -> {
-                    val truncated = newValue.copy(text = newValue.text.take(2))
-                    onValueChange(truncated)
-                }
-                else -> onValueChange(newValue)
-            }
-        },
+        state = state,
+        maxDigits = 2,
         keyboardOptions = KeyboardOptions(
             imeAction = ImeAction.Done,
             keyboardType = KeyboardType.Number,
@@ -185,11 +164,11 @@ private fun Label(text: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PickerField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
+    state: TextFieldState,
+    maxDigits: Int,
     modifier: Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     val textFieldColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -202,12 +181,18 @@ private fun PickerField(
     // See TimePickerTextField in Material 3 TimePicker
     BasicTextField(
         modifier = modifier.size(96.dp, 72.dp),
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
+        inputTransformation = {
+            // Ignore anything but digits and cut off surplus digits at the end
+            when {
+                !asCharSequence().isDigitsOnly() -> revertAllChanges()
+                length > maxDigits -> delete(maxDigits, length)
+            }
+        },
         interactionSource = interactionSource,
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
+        onKeyboardAction = onKeyboardAction,
         textStyle = MaterialTheme.typography.displayMedium.copy(
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -220,15 +205,13 @@ private fun PickerField(
             0.90f to Color.Transparent,
             1.00f to Color.Transparent,
         ),
-    ) {
-        OutlinedTextFieldDefaults.DecorationBox(
-            value = value.text,
-            visualTransformation = VisualTransformation.None,
-            innerTextField = it,
-            singleLine = true,
-            colors = textFieldColors,
+        decorator = OutlinedTextFieldDefaults.decorator(
+            state = state,
             enabled = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            outputTransformation = null,
             interactionSource = interactionSource,
+            colors = textFieldColors,
             contentPadding = PaddingValues(0.dp),
             container = {
                 OutlinedTextFieldDefaults.Container(
@@ -239,8 +222,8 @@ private fun PickerField(
                     colors = textFieldColors,
                 )
             },
-        )
-    }
+        ),
+    )
 }
 
 private val KeyEvent.isDigit

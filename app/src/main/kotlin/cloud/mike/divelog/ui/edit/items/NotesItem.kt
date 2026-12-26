@@ -27,8 +27,7 @@ fun NotesItem(
         FormIcon(Icons.AutoMirrored.Filled.Notes)
         FormTextField(
             modifier = Modifier.weight(1f),
-            value = formState.notes,
-            onValueChange = { formState.notes = it },
+            state = formState.notes,
             placeholder = stringResource(R.string.edit_dive_placeholder_add_notes),
             keyboardOptions = KeyboardOptions.Default.copy(
                 capitalization = KeyboardCapitalization.Sentences,

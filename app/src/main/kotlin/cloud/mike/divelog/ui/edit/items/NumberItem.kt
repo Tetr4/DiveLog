@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Numbers
@@ -31,17 +32,17 @@ fun NumberItem(
     modifier: Modifier = Modifier,
 ) {
     val locale = primaryLocale
-    val isEmpty = formState.number.isEmpty()
+    val isEmpty = formState.number.text.isEmpty()
     Row(modifier = modifier) {
         FormIcon(Icons.Default.Numbers)
         FormTextField(
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 16.dp),
-            singleLine = true,
-            value = formState.number,
-            onValueChange = {
-                if (it.isEmpty() || it.isValidInteger(locale)) formState.number = it
+            lineLimits = TextFieldLineLimits.SingleLine,
+            state = formState.number,
+            inputTransformation = {
+                if (length > 0 && !toString().isValidInteger(locale)) revertAllChanges()
             },
             placeholder = stringResource(R.string.edit_dive_placeholder_add_number),
             keyboardOptions = KeyboardOptions.Default.copy(
