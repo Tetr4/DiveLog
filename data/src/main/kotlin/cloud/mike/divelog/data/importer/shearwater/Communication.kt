@@ -83,7 +83,6 @@ private suspend fun SerialPort.startDownload(address: Long, sizeBytes: Int, comp
     // 2: PP # Command size
     val response = sendCommand(request)
     response.run {
-        // TODO This returns 7F 35 31 after download dive. What does it mean?
         require(size == 3)
         require(uInt8(0) == 0x75)
         require(uInt8(1) == 0x10)
@@ -130,21 +129,26 @@ private suspend fun SerialPort.sendCommand(payload: ByteArray): ByteArray {
         (payload.size + 1).toByte(),
         0x00,
     ) + payload
+    writeFrames(request)
     // 0: 01 # ?
     // 1: FF # ?
     // 2: SS # Packet size
     // 3: 00 # ?
     // <Packet data>
-    writeFrames(request)
-    val response = readFrames()
-    response.run {
-        require(size >= 4)
-        require(uInt8(0) == 0x01)
-        require(uInt8(1) == 0xFF)
-        require(uInt8(3) == 0x00)
+    val response = readFrames().also {
+        require(it.size >= 4)
+        require(it.uInt8(0) == 0x01)
+        require(it.uInt8(1) == 0xFF)
+        require(it.uInt8(3) == 0x00)
     }
+    // Drop packet header
     val packetLength = response.uInt8(2)
-    return response.copyOfRange(4, 4 + packetLength - 1) // Drop packet header
+    return response.copyOfRange(4, 4 + packetLength - 1).also {
+        // 0: 7F # Command rejected
+        // 1: CC # Rejected command
+        // 2: EE # Error code
+        check(it.firstOrNull() != 0x7F.toByte()) { "Command rejected: ${it.toHexString()}" }
+    }
 }
 
 private suspend fun SerialPort.writeFrames(payload: ByteArray) {
