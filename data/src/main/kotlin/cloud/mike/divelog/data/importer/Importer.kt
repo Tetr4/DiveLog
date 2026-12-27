@@ -11,7 +11,6 @@ import cloud.mike.divelog.bluetooth.precondition.PreconditionState.BLUETOOTH_NOT
 import cloud.mike.divelog.bluetooth.precondition.PreconditionState.BLUETOOTH_NOT_ENABLED
 import cloud.mike.divelog.bluetooth.precondition.PreconditionState.READY
 import cloud.mike.divelog.bluetooth.utils.aliasOrNull
-import cloud.mike.divelog.bluetooth.utils.nameOrNull
 import cloud.mike.divelog.data.importer.ImportConnectionState.BluetoothNotAvailable
 import cloud.mike.divelog.data.importer.ImportConnectionState.BluetoothNotEnabled
 import cloud.mike.divelog.data.importer.ImportConnectionState.Connected
@@ -21,10 +20,13 @@ import cloud.mike.divelog.data.importer.ImportConnectionState.NotConnected
 import cloud.mike.divelog.data.importer.ImportConnectionState.NotPaired
 import cloud.mike.divelog.data.importer.ostc.OstcConnection
 import cloud.mike.divelog.data.importer.shearwater.ShearwaterConnection
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 
 sealed interface ImportConnectionState {
     val deviceName: String?
@@ -43,6 +45,7 @@ class Importer(
     private val deviceProvider: DeviceProvider,
     private val preconditionService: PreconditionService,
     private val autoConnector: AutoConnector,
+    appScope: CoroutineScope,
 ) {
     val connectionState
         get() = when (preconditionService.precondition) {
@@ -70,15 +73,21 @@ class Importer(
     val errorFlow = autoConnector.error
 
     val connection: ImportConnection?
-        get() {
-            val bleConnection = autoConnector.connection ?: return null
-            val device = deviceProvider.device ?: return null
-            return when (device.diveComputerType) {
-                DiveComputerType.OSTC -> OstcConnection(bleConnection, onDisconnect = ::disconnect)
-                DiveComputerType.SHEARWATER -> ShearwaterConnection(bleConnection)
-                null -> error("Unsupported device ${device.nameOrNull}")
-            }
+        get() = importConnection.value
+
+    // Import is stateful and scoped to bluetooth connection lifecycle, couple these via stateIn.
+    private val importConnection = autoConnector.connectionStateFlow
+        .map { state -> if (state == CONNECTED) createConnection() else null }
+        .stateIn(appScope, SharingStarted.Eagerly, null)
+
+    private fun createConnection(): ImportConnection? {
+        val bleConnection = autoConnector.connection ?: return null
+        return when (deviceProvider.device?.diveComputerType) {
+            DiveComputerType.OSTC -> OstcConnection(bleConnection, onDisconnect = ::disconnect)
+            DiveComputerType.SHEARWATER -> ShearwaterConnection(bleConnection)
+            null -> null
         }
+    }
 
     fun connect() = autoConnector.connect()
 

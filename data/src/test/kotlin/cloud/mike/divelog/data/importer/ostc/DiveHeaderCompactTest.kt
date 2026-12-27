@@ -1,6 +1,6 @@
 package cloud.mike.divelog.data.importer.ostc
 
-import cloud.mike.divelog.data.importer.DiveSummary
+import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.data.importer.ostc.frames.parseCompactHeaders
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -14,7 +14,7 @@ class DiveHeaderCompactTest {
         // given
         val header = "2C180015020C0C0C401A210034010224".chunked(2).map { it.toInt(16).toByte() }.toByteArray()
         val emptyBank = ByteArray(16) { -1 }
-        val expected = DiveSummary(
+        val expected = DiveMini(
             timestamp = LocalDateTime.of(2021, 2, 12, 12, 12),
             number = 513,
             duration = 2032.seconds,
@@ -24,7 +24,7 @@ class DiveHeaderCompactTest {
         val headers = (emptyBank + header).parseCompactHeaders()
 
         // then
-        val summaries = headers.map { it.toSummary().copy(payload = null) }
+        val summaries = headers.map { it.toDiveMini().copy(payload = null) }
         assertEquals(listOf(expected), summaries)
     }
 }

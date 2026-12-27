@@ -20,25 +20,29 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cloud.mike.divelog.R
+import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.ui.DiveTheme
+import cloud.mike.divelog.ui.imports.selection.DiveSelectionView
 import cloud.mike.divelog.ui.spacing
+import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun TransferIdleView(
-    onStartTransfer: () -> Unit,
+    onFetchDiveList: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Button(
         modifier = modifier.padding(MaterialTheme.spacing.sheetPadding),
-        onClick = onStartTransfer,
+        onClick = onFetchDiveList,
     ) {
         Text(stringResource(R.string.import_button_download_dives))
     }
 }
 
 @Composable
-fun TransferProgressView(
+fun TransferLoadingView(
     progress: Float?,
     modifier: Modifier = Modifier,
 ) {
@@ -55,6 +59,17 @@ fun TransferProgressView(
         )
     }
 }
+
+@Composable
+fun TransferSelectingView(
+    dives: List<DiveMini>,
+    onImportDives: (List<DiveMini>) -> Unit,
+    modifier: Modifier = Modifier,
+) = DiveSelectionView(
+    modifier = modifier,
+    dives = dives,
+    onImportDives = onImportDives,
+)
 
 @Composable
 fun TransferErrorView(
@@ -100,7 +115,7 @@ fun TransferSuccessView(
 private fun PreviewIdle() {
     DiveTheme {
         Surface {
-            TransferIdleView(onStartTransfer = {})
+            TransferIdleView(onFetchDiveList = {})
         }
     }
 }
@@ -108,10 +123,24 @@ private fun PreviewIdle() {
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
-private fun PreviewProgress() {
+private fun PreviewLoading() {
     DiveTheme {
         Surface {
-            TransferProgressView(progress = 0.66f)
+            TransferLoadingView(progress = 0.66f)
+        }
+    }
+}
+
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Composable
+private fun PreviewSelecting() {
+    DiveTheme {
+        Surface {
+            TransferSelectingView(
+                dives = DiveMini.samples,
+                onImportDives = {},
+            )
         }
     }
 }

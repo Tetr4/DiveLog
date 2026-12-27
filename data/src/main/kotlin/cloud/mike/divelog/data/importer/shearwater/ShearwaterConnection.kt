@@ -2,7 +2,7 @@ package cloud.mike.divelog.data.importer.shearwater
 
 import cloud.mike.divelog.bluetooth.connector.Connection
 import cloud.mike.divelog.data.dives.Dive
-import cloud.mike.divelog.data.importer.DiveSummary
+import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.data.importer.ImportConnection
 import cloud.mike.divelog.data.importer.shearwater.frames.DiveData
 import cloud.mike.divelog.data.importer.shearwater.frames.ManifestRecord
@@ -25,14 +25,14 @@ internal class ShearwaterConnection(
     private val connection: Connection,
 ) : ImportConnection {
 
-    override suspend fun fetchDiveSummaries(): List<DiveSummary> = connection.useSerialPort {
+    override suspend fun fetchDiveList(): List<DiveMini> = connection.useSerialPort {
         fetchManifestRecords()
             .filterIsInstance<ManifestRecord.Dive>()
-            .map { it.toSummary() }
+            .map { it.toDiveMini() }
     }
 
-    override suspend fun fetchDiveDetails(summary: DiveSummary): Dive {
-        val record = summary.payload as ManifestRecord.Dive
+    override suspend fun fetchDiveDetails(dive: DiveMini): Dive {
+        val record = dive.payload as ManifestRecord.Dive
         val data = connection.useSerialPort { fetchDiveData(record) }
         return data.toDive(record.diveNumber)
     }

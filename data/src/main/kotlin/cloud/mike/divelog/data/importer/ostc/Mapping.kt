@@ -2,12 +2,12 @@ package cloud.mike.divelog.data.importer.ostc
 
 import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.data.dives.DiveProfile
-import cloud.mike.divelog.data.importer.DiveSummary
+import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.data.importer.ostc.frames.DiveHeaderCompact
 import cloud.mike.divelog.data.importer.ostc.frames.Profile
 import java.util.UUID
 
-internal fun DiveHeaderCompact.toSummary() = DiveSummary(
+internal fun DiveHeaderCompact.toDiveMini() = DiveMini(
     timestamp = timestamp,
     number = diveNumber,
     duration = duration,

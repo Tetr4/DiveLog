@@ -3,6 +3,7 @@ package cloud.mike.divelog.ui.imports
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cloud.mike.divelog.data.dives.DiveRepository
+import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.data.importer.ImportConnectionState
 import cloud.mike.divelog.data.importer.Importer
 import cloud.mike.divelog.data.logging.logError
@@ -19,7 +20,8 @@ import kotlinx.coroutines.launch
 
 sealed interface TransferState {
     data object Idle : TransferState
-    data class Transfering(val progress: Float?) : TransferState
+    data class Loading(val progress: Float?) : TransferState
+    data class Selecting(val dives: List<DiveMini>) : TransferState
     data class Error(val message: ErrorMessage) : TransferState
     data class Success(val importedDives: Int) : TransferState
 }
@@ -56,26 +58,41 @@ class ImportViewModel(
 
     fun disconnect() = importer.disconnect()
 
-    fun startTransfer() {
-        val connection = importer.connection ?: error("Not connected")
-        viewModelScope.launch {
-            try {
-                transferState.update { TransferState.Transfering(progress = null) }
-                connection.initialize()
-                val newDives = connection.fetchDiveSummaries()
-                    .filter { !diveRepo.containsDiveAt(it.timestamp) }
-                    .sortedBy { it.timestamp }
-                for ([index, summary] in newDives.withIndex()) {
-                    transferState.update { TransferState.Transfering(progress = index.toFloat() / newDives.size) }
-                    val dive = connection.fetchDiveDetails(summary)
-                    diveRepo.addDive(dive)
-                }
+    fun fetchDiveList() = viewModelScope.launch {
+        try {
+            transferState.update { TransferState.Loading(progress = null) }
+            val connection = importer.connection ?: error("Not connected")
+            val newDives = connection.fetchDiveList()
+                .filter { !diveRepo.containsDiveAt(it.timestamp) }
+                .sortedByDescending { it.timestamp }
+            if (newDives.isNotEmpty()) {
+                // User needs to select dives to import
+                transferState.update { TransferState.Selecting(newDives) }
+            } else {
+                // Nothing to import
                 connection.cleanup()
-                transferState.update { TransferState.Success(importedDives = newDives.size) }
-            } catch (e: Exception) {
-                logError(e)
-                transferState.update { TransferState.Error(errorService.createMessage(e)) }
+                transferState.update { TransferState.Success(importedDives = 0) }
             }
+        } catch (e: Exception) {
+            logError(e)
+            transferState.update { TransferState.Error(errorService.createMessage(e)) }
+        }
+    }
+
+    fun importDives(dives: List<DiveMini>) = viewModelScope.launch {
+        try {
+            transferState.update { TransferState.Loading(progress = null) }
+            val connection = importer.connection ?: error("Not connected")
+            for ([index, dive] in dives.withIndex()) {
+                transferState.update { TransferState.Loading(progress = index.toFloat() / dives.size) }
+                val diveWithDetails = connection.fetchDiveDetails(dive)
+                diveRepo.addDive(diveWithDetails)
+            }
+            connection.cleanup()
+            transferState.update { TransferState.Success(importedDives = dives.size) }
+        } catch (e: Exception) {
+            logError(e)
+            transferState.update { TransferState.Error(errorService.createMessage(e)) }
         }
     }
 }
