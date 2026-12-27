@@ -14,6 +14,7 @@ internal data class DiveHeaderCompact(
     val timestamp: LocalDateTime,
     val maxDepthCentimeters: Int,
     val duration: Duration,
+    val diveNumber: Int,
 ) {
     companion object {
         const val SIZE_BYTES = 16
@@ -48,6 +49,7 @@ private fun ByteArray.parseCompactHeader(profileNumber: Int): DiveHeaderCompact?
         ),
         maxDepthCentimeters = uInt16L(8),
         duration = uInt16L(10).minutes + uInt8(12).seconds,
+        diveNumber = uInt16L(13),
     )
 }
 

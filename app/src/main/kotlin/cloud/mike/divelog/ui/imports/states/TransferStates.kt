@@ -20,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cloud.mike.divelog.R
-import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.spacing
@@ -81,15 +80,15 @@ fun TransferErrorView(
 
 @Composable
 fun TransferSuccessView(
-    importedDives: List<Dive>,
+    importedDives: Int,
     modifier: Modifier = Modifier,
 ) {
     Text(
         modifier = modifier.padding(MaterialTheme.spacing.sheetPadding),
         text = pluralStringResource(
             R.plurals.import_status_success,
-            importedDives.size,
-            importedDives.size,
+            importedDives,
+            importedDives,
         ),
         textAlign = TextAlign.Center,
     )
@@ -137,7 +136,7 @@ private fun PreviewError() {
 private fun PreviewSuccess() {
     DiveTheme {
         Surface {
-            TransferSuccessView(importedDives = Dive.samples)
+            TransferSuccessView(importedDives = 20)
         }
     }
 }

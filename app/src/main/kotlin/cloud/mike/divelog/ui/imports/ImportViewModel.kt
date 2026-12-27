@@ -2,7 +2,6 @@ package cloud.mike.divelog.ui.imports
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.data.dives.DiveRepository
 import cloud.mike.divelog.data.importer.ImportConnectionState
 import cloud.mike.divelog.data.importer.Importer
@@ -22,7 +21,7 @@ sealed interface TransferState {
     data object Idle : TransferState
     data class Transfering(val progress: Float?) : TransferState
     data class Error(val message: ErrorMessage) : TransferState
-    data class Success(val importedDives: List<Dive>) : TransferState
+    data class Success(val importedDives: Int) : TransferState
 }
 
 data class ImportState(
@@ -62,13 +61,17 @@ class ImportViewModel(
         viewModelScope.launch {
             try {
                 transferState.update { TransferState.Transfering(progress = null) }
-                val dives = connection.fetchDives(
-                    initialDiveNumber = diveRepo.getNextDiveNumber(),
-                    isAlreadyImported = { timestamp -> diveRepo.containsDiveAt(timestamp) },
-                    onProgress = { progress -> transferState.update { TransferState.Transfering(progress) } },
-                )
-                diveRepo.addDives(dives)
-                transferState.update { TransferState.Success(dives) }
+                connection.initialize()
+                val newDives = connection.fetchDiveSummaries()
+                    .filter { !diveRepo.containsDiveAt(it.timestamp) }
+                    .sortedBy { it.timestamp }
+                for ([index, summary] in newDives.withIndex()) {
+                    transferState.update { TransferState.Transfering(progress = index.toFloat() / newDives.size) }
+                    val dive = connection.fetchDiveDetails(summary)
+                    diveRepo.addDive(dive)
+                }
+                connection.cleanup()
+                transferState.update { TransferState.Success(importedDives = newDives.size) }
             } catch (e: Exception) {
                 logError(e)
                 transferState.update { TransferState.Error(errorService.createMessage(e)) }

@@ -2,12 +2,12 @@ package cloud.mike.divelog.data.importer.shearwater
 
 import cloud.mike.divelog.bluetooth.connector.Connection
 import cloud.mike.divelog.data.dives.Dive
+import cloud.mike.divelog.data.importer.DiveSummary
 import cloud.mike.divelog.data.importer.ImportConnection
 import cloud.mike.divelog.data.importer.shearwater.frames.DiveData
 import cloud.mike.divelog.data.importer.shearwater.frames.ManifestRecord
 import cloud.mike.divelog.data.importer.shearwater.frames.parseDiveData
 import cloud.mike.divelog.data.importer.shearwater.frames.parseManifestRecords
-import java.time.LocalDateTime
 
 private const val MANIFEST_ADDRESS_START = 0xE0000000
 private const val MANIFEST_SIZE_BYTES = 1536
@@ -25,19 +25,19 @@ internal class ShearwaterConnection(
     private val connection: Connection,
 ) : ImportConnection {
 
+    override suspend fun initialize() = Unit
+
     // TODO This was not tested yet.
-    override suspend fun fetchDives(
-        initialDiveNumber: Int,
-        isAlreadyImported: suspend (LocalDateTime) -> Boolean,
-        onProgress: suspend (Float) -> Unit,
-    ): List<Dive> {
-        val recordsToImport = connection.fetchManifestRecords()
-            .filterIsInstance<ManifestRecord.Dive>()
-            .filter { !isAlreadyImported(it.timestamp) }
-        return recordsToImport
-            .map { record -> connection.fetchDiveData(record) }
-            .mapIndexed { index, data -> data.toDive(initialDiveNumber + index) }
+    override suspend fun fetchDiveSummaries(): List<DiveSummary> = connection.fetchManifestRecords()
+        .filterIsInstance<ManifestRecord.Dive>()
+        .map { it.toSummary() }
+
+    override suspend fun fetchDiveDetails(summary: DiveSummary): Dive {
+        val record = summary.payload as ManifestRecord.Dive
+        return connection.fetchDiveData(record).toDive(record.diveNumber)
     }
+
+    override suspend fun cleanup() = Unit
 }
 
 private suspend fun Connection.fetchManifestRecords(): List<ManifestRecord> = buildList {

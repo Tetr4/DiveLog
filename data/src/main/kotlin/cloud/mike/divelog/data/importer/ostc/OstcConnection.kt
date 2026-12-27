@@ -2,6 +2,7 @@ package cloud.mike.divelog.data.importer.ostc
 
 import cloud.mike.divelog.bluetooth.connector.Connection
 import cloud.mike.divelog.data.dives.Dive
+import cloud.mike.divelog.data.importer.DiveSummary
 import cloud.mike.divelog.data.importer.ImportConnection
 import cloud.mike.divelog.data.importer.ostc.frames.DiveHeaderCompact
 import cloud.mike.divelog.data.importer.ostc.frames.DiveHeaderFull
@@ -16,7 +17,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.withIndex
-import java.time.LocalDateTime
 import java.util.UUID
 
 private val dataRx = UUID.fromString("00000001-0000-1000-8000-008025000000") // WRITE - NO RESPONSE
@@ -39,32 +39,19 @@ internal class OstcConnection(
 
     private var credits = 0
 
-    /**
-     * Workflow:
-     * 1. [startCommunication]
-     * 2. [fetchCompactHeaders]
-     * 3. [fetchDiveProfile] for each header
-     * 4. [exitCommunication]
-     */
-    override suspend fun fetchDives(
-        initialDiveNumber: Int,
-        isAlreadyImported: suspend (LocalDateTime) -> Boolean,
-        onProgress: suspend (Float) -> Unit,
-    ): List<Dive> {
+    override suspend fun initialize() {
         credits = 0
         startCommunication()
-        val headers = fetchCompactHeaders()
-            .filter { !isAlreadyImported(it.timestamp) }
-        val profiles = headers.mapIndexed { index, header ->
-            onProgress(index.toFloat() / headers.size)
-            fetchDiveProfile(header)
-        }
-        val dives = profiles.mapIndexed { index, profile ->
-            profile.toDive(initialDiveNumber + index)
-        }
-        exitCommunication()
-        return dives
     }
+
+    override suspend fun fetchDiveSummaries(): List<DiveSummary> = fetchCompactHeaders().map { it.toSummary() }
+
+    override suspend fun fetchDiveDetails(summary: DiveSummary): Dive {
+        val header = summary.payload as DiveHeaderCompact
+        return fetchDiveProfile(header).toDive(header.diveNumber)
+    }
+
+    override suspend fun cleanup() = exitCommunication()
 
     private suspend fun startCommunication() = sendCommand(
         command = 0xBB,
