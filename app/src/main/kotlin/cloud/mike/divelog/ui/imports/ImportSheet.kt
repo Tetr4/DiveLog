@@ -16,8 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.data.importer.ImportConnectionState
@@ -73,17 +72,12 @@ private fun ImportSheet(
     onShowError: suspend (ErrorMessage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val transferFinished = uiState.transferState is TransferState.Success
-
-    // Autoconnect when app is in foreground
-    if (!transferFinished) {
-        LifecycleEventEffect(Lifecycle.Event.ON_RESUME, onEvent = onConnect)
-        LifecycleEventEffect(Lifecycle.Event.ON_PAUSE, onEvent = onDisconnect)
-    }
-
-    // Disconnect after transmission
-    LaunchedEffect(transferFinished) {
-        if (transferFinished) onDisconnect()
+    // Stay connected until the app is paused, the sheet is closed or the transfer is finished
+    if (uiState.transferState !is TransferState.Success) {
+        LifecycleResumeEffect(Unit) {
+            onConnect()
+            onPauseOrDispose { onDisconnect() }
+        }
     }
 
     LaunchedEffect(uiState.connectionError) {
