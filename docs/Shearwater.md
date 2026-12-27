@@ -11,9 +11,11 @@ Shearwater devices use a single serial port characteristic (UUID: `27b7570b-359e
 ## Download
 We can send commands over the serial port characteristic to download **raw chunks of memory**:
 - `0x34`: Start download with given memory address and size.
-- `0x35`: Enabled or disable compression
+- `0x35`: Enable (`0x10`) or disable (`0x00`) compression.
 - `0x36`: Fetch the next block of current download
 - `0x37`: End download
+
+Note: Dives must be downloaded with compression, because only the compressed data contains an end marker.
 
 There are two locations of interest:
 - `0xE0000000`: Manifest pages

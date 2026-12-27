@@ -12,7 +12,7 @@ import cloud.mike.divelog.data.importer.shearwater.frames.parseManifestRecords
 private const val MANIFEST_ADDRESS_START = 0xE0000000
 private const val MANIFEST_SIZE_BYTES = 1536
 private const val DIVE_ADDRESS_BASE = 0x80000000
-private const val DIVE_SIZE_BYTES = 16777215
+private const val MAX_DIVE_SIZE_BYTES = 0xFFFFFF
 private const val RECORDS_PER_MANIFEST = MANIFEST_SIZE_BYTES / ManifestRecord.SIZE_BYTES
 
 /**
@@ -27,7 +27,6 @@ internal class ShearwaterConnection(
 
     override suspend fun initialize() = Unit
 
-    // TODO This was not tested yet.
     override suspend fun fetchDiveSummaries(): List<DiveSummary> = connection.fetchManifestRecords()
         .filterIsInstance<ManifestRecord.Dive>()
         .map { it.toSummary() }
@@ -49,9 +48,9 @@ private suspend fun Connection.fetchManifestRecords(): List<ManifestRecord> = bu
 }
 
 private suspend fun Connection.fetchManifestPage(): List<ManifestRecord> =
-    downloadMemory(MANIFEST_ADDRESS_START, MANIFEST_SIZE_BYTES)
+    downloadMemory(MANIFEST_ADDRESS_START, MANIFEST_SIZE_BYTES, compressed = false)
         .parseManifestRecords()
         .takeWhile { it != ManifestRecord.Unknown } // Unused records at the end of the page
 
 private suspend fun Connection.fetchDiveData(record: ManifestRecord.Dive): DiveData =
-    downloadMemory(DIVE_ADDRESS_BASE + record.diveAddress, DIVE_SIZE_BYTES).parseDiveData()
+    downloadMemory(DIVE_ADDRESS_BASE + record.diveAddress, MAX_DIVE_SIZE_BYTES, compressed = true).parseDiveData()

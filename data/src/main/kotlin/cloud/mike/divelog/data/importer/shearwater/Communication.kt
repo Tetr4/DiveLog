@@ -3,11 +3,17 @@ package cloud.mike.divelog.data.importer.shearwater
 import cloud.mike.divelog.bluetooth.connector.Connection
 import cloud.mike.divelog.data.importer.uInt8
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.isActive
 import java.util.UUID
 
 // Shearwater devices use a single serialPort characteristic for receiving (NOTIFY) and sending (WRITE) messages.
@@ -30,27 +36,41 @@ private const val ESC_END = 0xDC.toByte()
 private const val ESC_ESC = 0xDD.toByte()
 private const val MAX_FRAME_SIZE = 32
 
-internal suspend fun Connection.downloadMemory(address: Long, sizeBytes: Int): ByteArray {
-    var bytes = byteArrayOf()
-    var block = 1
-    startDownload(address = address, sizeBytes = sizeBytes)
-    while (bytes.size < sizeBytes) {
-        bytes += fetchBlock(block)
-        block++
+/**
+ * @param sizeBytes Only an upper limit for [compressed] downloads, because compressed data contains an end marker.
+ */
+internal suspend fun Connection.downloadMemory(address: Long, sizeBytes: Int, compressed: Boolean): ByteArray {
+    startDownload(address = address, sizeBytes = sizeBytes, compressed = compressed)
+    val blocks = fetchBlocks()
+    val bytes = if (compressed) {
+        blocks.decompress()
+    } else {
+        blocks
+            .runningReduce { accumulator, block -> accumulator + block }
+            .first { it.size >= sizeBytes }
     }
     endDownload()
     return bytes
 }
 
-private suspend fun Connection.startDownload(address: Long, sizeBytes: Int) {
+/** Fetches blocks until the collector has enough. */
+private fun Connection.fetchBlocks(): Flow<ByteArray> = flow {
+    var block = 1
+    while (currentCoroutineContext().isActive) {
+        emit(fetchBlock(block))
+        block = (block + 1) and 0xFF // Block number is a single byte and wraps around
+    }
+}
+
+private suspend fun Connection.startDownload(address: Long, sizeBytes: Int, compressed: Boolean) {
     // 0: 35          # Set compression
-    // 1: 01          # Enabled
+    // 1: CC          # 10 = enabled, 00 = disabled
     // 2: 34          # Set address and size
     // 3: AA AA AA AA # Address
     // 7: SS SS SS    # Size
     val request = byteArrayOf(
         0x35,
-        0x00, // TODO implement compression if this is a bottleneck
+        if (compressed) 0x10 else 0x00,
         0x34,
         (address shr 24).toByte(),
         (address shr 16).toByte(),
