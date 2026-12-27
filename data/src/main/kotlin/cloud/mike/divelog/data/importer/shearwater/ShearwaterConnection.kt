@@ -42,14 +42,16 @@ internal class ShearwaterConnection(
 
 private suspend fun Connection.fetchManifestRecords(): List<ManifestRecord> = buildList {
     do {
-        // TODO This is broken. Fetch a different page every time.
+        // Device returns the next page every time we download this address
         val page = fetchManifestPage()
         addAll(page)
     } while (page.size == RECORDS_PER_MANIFEST) // last page is only partially filled or empty
 }
 
 private suspend fun Connection.fetchManifestPage(): List<ManifestRecord> =
-    downloadMemory(MANIFEST_ADDRESS_START, MANIFEST_SIZE_BYTES).parseManifestRecords()
+    downloadMemory(MANIFEST_ADDRESS_START, MANIFEST_SIZE_BYTES)
+        .parseManifestRecords()
+        .takeWhile { it != ManifestRecord.Unknown } // Unused records at the end of the page
 
 private suspend fun Connection.fetchDiveData(record: ManifestRecord.Dive): DiveData =
     downloadMemory(DIVE_ADDRESS_BASE + record.diveAddress, DIVE_SIZE_BYTES).parseDiveData()
