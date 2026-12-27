@@ -25,21 +25,20 @@ internal class ShearwaterConnection(
     private val connection: Connection,
 ) : ImportConnection {
 
-    override suspend fun initialize() = Unit
-
-    override suspend fun fetchDiveSummaries(): List<DiveSummary> = connection.fetchManifestRecords()
-        .filterIsInstance<ManifestRecord.Dive>()
-        .map { it.toSummary() }
+    override suspend fun fetchDiveSummaries(): List<DiveSummary> = connection.useSerialPort {
+        fetchManifestRecords()
+            .filterIsInstance<ManifestRecord.Dive>()
+            .map { it.toSummary() }
+    }
 
     override suspend fun fetchDiveDetails(summary: DiveSummary): Dive {
         val record = summary.payload as ManifestRecord.Dive
-        return connection.fetchDiveData(record).toDive(record.diveNumber)
+        val data = connection.useSerialPort { fetchDiveData(record) }
+        return data.toDive(record.diveNumber)
     }
-
-    override suspend fun cleanup() = Unit
 }
 
-private suspend fun Connection.fetchManifestRecords(): List<ManifestRecord> = buildList {
+private suspend fun SerialPort.fetchManifestRecords(): List<ManifestRecord> = buildList {
     do {
         // Device returns the next page every time we download this address
         val page = fetchManifestPage()
@@ -47,10 +46,10 @@ private suspend fun Connection.fetchManifestRecords(): List<ManifestRecord> = bu
     } while (page.size == RECORDS_PER_MANIFEST) // last page is only partially filled or empty
 }
 
-private suspend fun Connection.fetchManifestPage(): List<ManifestRecord> =
+private suspend fun SerialPort.fetchManifestPage(): List<ManifestRecord> =
     downloadMemory(MANIFEST_ADDRESS_START, MANIFEST_SIZE_BYTES, compressed = false)
         .parseManifestRecords()
         .takeWhile { it != ManifestRecord.Unknown } // Unused records at the end of the page
 
-private suspend fun Connection.fetchDiveData(record: ManifestRecord.Dive): DiveData =
+private suspend fun SerialPort.fetchDiveData(record: ManifestRecord.Dive): DiveData =
     downloadMemory(DIVE_ADDRESS_BASE + record.diveAddress, MAX_DIVE_SIZE_BYTES, compressed = true).parseDiveData()

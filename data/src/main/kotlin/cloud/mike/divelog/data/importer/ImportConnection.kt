@@ -23,11 +23,11 @@ data class DiveSummary(
  * 4. [cleanup]
  */
 interface ImportConnection {
-    suspend fun initialize()
+    suspend fun initialize() = Unit
 
     suspend fun fetchDiveSummaries(): List<DiveSummary>
 
     suspend fun fetchDiveDetails(summary: DiveSummary): Dive
 
-    suspend fun cleanup()
+    suspend fun cleanup() = Unit
 }

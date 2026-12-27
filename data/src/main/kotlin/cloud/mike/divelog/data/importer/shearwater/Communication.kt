@@ -1,11 +1,11 @@
 package cloud.mike.divelog.data.importer.shearwater
 
-import cloud.mike.divelog.bluetooth.connector.Connection
 import cloud.mike.divelog.data.importer.uInt8
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.isActive
-import java.util.UUID
 
 // Shearwater devices use a single serialPort characteristic for receiving (NOTIFY) and sending (WRITE) messages.
 //
@@ -29,7 +28,6 @@ import java.util.UUID
 // negotiate a higher MTU after connecting:
 // https://www.b4x.com/android/forum/threads/ble2-dataavailable-buffer-truncated-after-20-bytes.110344/
 
-private val serialPort = UUID.fromString("27b7570b-359e-45a3-91bb-cf7e70049bd2") // WRITE / NOTIFY
 private const val END = 0xC0.toByte()
 private const val ESC = 0xDB.toByte()
 private const val ESC_END = 0xDC.toByte()
@@ -39,7 +37,7 @@ private const val MAX_FRAME_SIZE = 32
 /**
  * @param sizeBytes Only an upper limit for [compressed] downloads, because compressed data contains an end marker.
  */
-internal suspend fun Connection.downloadMemory(address: Long, sizeBytes: Int, compressed: Boolean): ByteArray {
+internal suspend fun SerialPort.downloadMemory(address: Long, sizeBytes: Int, compressed: Boolean): ByteArray {
     startDownload(address = address, sizeBytes = sizeBytes, compressed = compressed)
     val blocks = fetchBlocks()
     val bytes = if (compressed) {
@@ -54,7 +52,7 @@ internal suspend fun Connection.downloadMemory(address: Long, sizeBytes: Int, co
 }
 
 /** Fetches blocks until the collector has enough. */
-private fun Connection.fetchBlocks(): Flow<ByteArray> = flow {
+private fun SerialPort.fetchBlocks(): Flow<ByteArray> = flow {
     var block = 1
     while (currentCoroutineContext().isActive) {
         emit(fetchBlock(block))
@@ -62,7 +60,7 @@ private fun Connection.fetchBlocks(): Flow<ByteArray> = flow {
     }
 }
 
-private suspend fun Connection.startDownload(address: Long, sizeBytes: Int, compressed: Boolean) {
+private suspend fun SerialPort.startDownload(address: Long, sizeBytes: Int, compressed: Boolean) {
     // 0: 35          # Set compression
     // 1: CC          # 10 = enabled, 00 = disabled
     // 2: 34          # Set address and size
@@ -92,7 +90,7 @@ private suspend fun Connection.startDownload(address: Long, sizeBytes: Int, comp
     }
 }
 
-private suspend fun Connection.fetchBlock(block: Int): ByteArray {
+private suspend fun SerialPort.fetchBlock(block: Int): ByteArray {
     // 0: 36 # Fetch block
     val request = byteArrayOf(0x36, block.toByte())
     // 0: 76 # Command echo
@@ -107,7 +105,7 @@ private suspend fun Connection.fetchBlock(block: Int): ByteArray {
     return response.drop(2).toByteArray() // Drop command header
 }
 
-private suspend fun Connection.endDownload() {
+private suspend fun SerialPort.endDownload() {
     // 0: 37 # End download
     val request = byteArrayOf(0x37)
     // 0: 77 # Command echo
@@ -120,7 +118,7 @@ private suspend fun Connection.endDownload() {
     }
 }
 
-private suspend fun Connection.sendCommand(payload: ByteArray): ByteArray {
+private suspend fun SerialPort.sendCommand(payload: ByteArray): ByteArray {
     // 0: FF # ?
     // 1: 01 # ?
     // 2: SS # Packet size
@@ -137,7 +135,8 @@ private suspend fun Connection.sendCommand(payload: ByteArray): ByteArray {
     // 2: SS # Packet size
     // 3: 00 # ?
     // <Packet data>
-    val response = collectFrames { writeFrames(request) }
+    writeFrames(request)
+    val response = readFrames()
     response.run {
         require(size >= 4)
         require(uInt8(0) == 0x01)
@@ -148,7 +147,7 @@ private suspend fun Connection.sendCommand(payload: ByteArray): ByteArray {
     return response.copyOfRange(4, 4 + packetLength - 1) // Drop packet header
 }
 
-private suspend fun Connection.writeFrames(payload: ByteArray) {
+private suspend fun SerialPort.writeFrames(payload: ByteArray) {
     val withDelimiter = payload.escaped() + END
     val chunks = withDelimiter.toList()
         .chunked(MAX_FRAME_SIZE - 2) // Frames have 2 extra header bytes
@@ -162,18 +161,18 @@ private suspend fun Connection.writeFrames(payload: ByteArray) {
             index.toByte(),
         ) + chunk
     }
-    frames.forEach { write(serialPort, it) }
+    frames.forEach { write(it) }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-private suspend fun Connection.collectFrames(onSubscribed: suspend () -> Unit) =
-    setupNotification(serialPort, onSetupCompleted = onSubscribed)
-        .map { it.drop(2) } // Drop frame header
-        .flatMapConcat { it.asFlow() } // Unflatten to Flow<Byte>
-        .takeWhile { it != END }
-        .toList()
-        .toByteArray()
-        .unescaped()
+private suspend fun SerialPort.readFrames(): ByteArray = read()
+    .map { it.drop(2) } // Drop frame header
+    .flatMapConcat { it.asFlow() } // Unflatten to Flow<Byte>
+    .dropWhile { it == END } // Skip empty packets
+    .takeWhile { it != END }
+    .toList()
+    .toByteArray()
+    .unescaped()
 
 private fun ByteArray.escaped() = flatMap { byte ->
     when (byte) {
