@@ -56,7 +56,7 @@ class PreconditionService(
         get() = callbackFlow {
             send(bluetoothEnabled)
             val receiver = BluetoothAdapterReceiver { trySendBlocking(bluetoothEnabled) }
-            ContextCompat.registerReceiver(context, receiver, receiver.filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            ContextCompat.registerReceiver(context, receiver, receiver.filter, ContextCompat.RECEIVER_EXPORTED)
             awaitClose { context.unregisterReceiver(receiver) }
         }
 
