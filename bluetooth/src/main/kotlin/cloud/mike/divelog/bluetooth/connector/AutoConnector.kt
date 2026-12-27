@@ -1,6 +1,7 @@
 package cloud.mike.divelog.bluetooth.connector
 
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt.CONNECTION_PRIORITY_HIGH
 import android.util.Log
 import cloud.mike.divelog.bluetooth.device.DeviceProvider
 import cloud.mike.divelog.bluetooth.pairing.BondState
@@ -13,6 +14,7 @@ import com.polidea.rxandroidble3.RxBleConnection
 import com.polidea.rxandroidble3.RxBleConnection.GATT_MTU_MAXIMUM
 import com.polidea.rxandroidble3.RxBleConnection.GATT_MTU_MINIMUM
 import com.polidea.rxandroidble3.Timeout
+import com.polidea.rxandroidble3.exceptions.BleException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,9 +28,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.rx3.await
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.milliseconds
 
 private val TAG = AutoConnector::class.java.simpleName
 private const val CONNECTION_TIMEOUT_MS = 10_000L
+private const val PRIORITY_DELAY_MS = 500L
 
 class AutoConnector(
     private val bleClient: RxBleClient,
@@ -112,10 +116,11 @@ class AutoConnector(
                 .retryWhen { cause, _ ->
                     Log.e(TAG, "Could not connect", cause)
                     connectionStateFlow.update { ConnectionState.CONNECTING }
-                    delay(2_000)
+                    delay(2_000.milliseconds)
                     autoConnect
                 }
                 .onEach { connection -> connection.tryRequestMaxMtu() }
+                .onEach { connection -> connection.tryRequestHighPriority() }
                 .catch {
                     stopConnection()
                     showConnectionError(it)
@@ -151,5 +156,14 @@ private suspend fun RxBleConnection.tryRequestMaxMtu() {
     when (newMtu) {
         GATT_MTU_MINIMUM -> Log.w(TAG, "Device does not support larger MTU")
         else -> Log.i(TAG, "Raised MTU to $newMtu")
+    }
+}
+
+private suspend fun RxBleConnection.tryRequestHighPriority() {
+    try {
+        this.requestConnectionPriority(CONNECTION_PRIORITY_HIGH, PRIORITY_DELAY_MS, TimeUnit.MILLISECONDS).await()
+        Log.i(TAG, "Requested high connection priority")
+    } catch (e: BleException) {
+        Log.w(TAG, "Could not increase connection priority", e)
     }
 }
