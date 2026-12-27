@@ -1,12 +1,12 @@
 package cloud.mike.divelog.persistence.converters
 
-import androidx.room.TypeConverter
+import androidx.room3.ColumnTypeConverter
 import java.time.LocalTime
 
 class LocalTimeConverter {
-    @TypeConverter
+    @ColumnTypeConverter
     fun encode(value: LocalTime) = value.toString() //  ISO-8601
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun decode(value: String): LocalTime = LocalTime.parse(value)
 }

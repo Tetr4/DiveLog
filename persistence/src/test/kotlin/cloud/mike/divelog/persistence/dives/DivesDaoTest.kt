@@ -1,6 +1,6 @@
 package cloud.mike.divelog.persistence.dives
 
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cloud.mike.divelog.persistence.AppDatabase
@@ -23,9 +23,8 @@ class DivesDaoTest {
 
     @Before
     fun setUp() {
-        database = Room.inMemoryDatabaseBuilder(
+        database = Room.inMemoryDatabaseBuilder<AppDatabase>(
             context = ApplicationProvider.getApplicationContext(),
-            klass = AppDatabase::class.java,
         ).build()
     }
 

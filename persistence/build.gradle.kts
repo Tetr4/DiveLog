@@ -1,7 +1,7 @@
 plugins {
     id("com.android.library")
     id("com.google.devtools.ksp")
-    id("androidx.room")
+    id("androidx.room3")
 }
 
 android {
@@ -16,7 +16,7 @@ android {
         consumerProguardFiles("consumer-rules.pro")
     }
 
-    room {
+    room3 {
         schemaDirectory("$projectDir/schemas")
     }
 
@@ -36,11 +36,11 @@ dependencies {
     // Dependency Injection
     implementation("io.insert-koin:koin-android:4.2.2")
 
-    // Room (https://developer.android.com/jetpack/androidx/releases/room)
-    val roomVersion = "2.8.5"
-    implementation("androidx.room:room-runtime:$roomVersion")
-    ksp("androidx.room:room-compiler:$roomVersion")
-    implementation("androidx.room:room-paging:$roomVersion")
+    // Room (https://developer.android.com/jetpack/androidx/releases/room3)
+    val roomVersion = "3.0.3"
+    implementation("androidx.room3:room3-runtime:$roomVersion")
+    ksp("androidx.room3:room3-compiler:$roomVersion")
+    implementation("androidx.room3:room3-paging:$roomVersion")
 
     // Testing
     testImplementation("androidx.test:core-ktx:1.7.0")

@@ -1,12 +1,12 @@
 package cloud.mike.divelog.persistence.converters
 
-import androidx.room.TypeConverter
+import androidx.room3.ColumnTypeConverter
 import kotlin.time.Duration
 
 class DurationConverter {
-    @TypeConverter
+    @ColumnTypeConverter
     fun encode(value: Duration) = value.toIsoString()
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun decode(value: String) = Duration.parseIsoString(value)
 }

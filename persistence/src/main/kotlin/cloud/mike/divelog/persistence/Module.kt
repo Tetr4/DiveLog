@@ -1,14 +1,13 @@
 package cloud.mike.divelog.persistence
 
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import org.koin.dsl.module
 
 val persistenceModule = module {
     single {
-        Room.databaseBuilder(
+        Room.databaseBuilder<AppDatabase>(
             context = get(),
-            klass = AppDatabase::class.java,
             name = AppDatabase.FILE_NAME,
         )
             // Disable Write-Ahead Logging, so backups only require a single file.

@@ -12,8 +12,8 @@ plugins {
     // Serialization (https://github.com/Kotlin/kotlinx.serialization)
     id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0" apply false
 
-    // Room (https://developer.android.com/jetpack/androidx/releases/room)
-    id("androidx.room") version "2.8.5" apply false
+    // Room (https://developer.android.com/jetpack/androidx/releases/room3)
+    id("androidx.room3") version "3.0.3" apply false
 
     // Detekt (https://github.com/detekt/detekt#requirements)
     id("dev.detekt") version "2.0.0-alpha.8"
