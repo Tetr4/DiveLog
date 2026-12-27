@@ -3,17 +3,19 @@ import java.time.format.DateTimeFormatter
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-val versionCodeProp = property("version.code").toString().toInt()
-val versionNameProp = property("version.name").toString()
+val versionCodeProp = providers.gradleProperty("version.code").get().toInt()
+val versionNameProp = providers.gradleProperty("version.name").get()
 val buildTag = System.getenv("GITHUB_RUN_NUMBER") ?: DateTimeFormatter.ISO_LOCAL_DATE.format(LocalDate.now())!!
 
 android {
     namespace = "cloud.mike.divelog"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     signingConfigs {
         create("release") {
@@ -27,7 +29,7 @@ android {
     defaultConfig {
         applicationId = "cloud.mike.divelog"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = versionCodeProp
         versionName = "$versionNameProp+$buildTag"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -53,11 +55,6 @@ android {
         compose = true
     }
 
-    kotlin {
-        // Required by AGP and Compose
-        jvmToolchain(21)
-    }
-
     packaging {
         // Prevent collision if multiple Jar libs have the same license files
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
@@ -69,28 +66,34 @@ android {
     }
 }
 
+kotlin {
+    jvmToolchain(21)
+}
+
 dependencies {
     // Modules
     implementation(project(":data"))
 
     // Dependency Injection (https://insert-koin.io/)
-    implementation("io.insert-koin:koin-android:4.1.0")
-    implementation("io.insert-koin:koin-androidx-compose:4.1.0")
+    implementation("io.insert-koin:koin-android:4.2.2")
+    implementation("io.insert-koin:koin-androidx-compose:4.2.2")
 
     // ViewModel Scoping (https://github.com/sebaslogen/resaca)
-    implementation("io.github.sebaslogen:resaca:4.5.0")
+    implementation("io.github.sebaslogen:resaca:5.1.8")
 
     // AndroidX (https://developer.android.com/jetpack/androidx/versions)
-    implementation("androidx.core:core-ktx:1.17.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.3")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.3")
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("androidx.navigation:navigation-compose:2.9.3")
-    implementation("androidx.core:core-splashscreen:1.0.1")
-    implementation("androidx.paging:paging-compose:3.3.6")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.navigation3:navigation3-runtime:1.2.2")
+    implementation("androidx.navigation3:navigation3-ui:1.2.2")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0")
+    implementation("androidx.core:core-splashscreen:1.2.0")
+    implementation("androidx.paging:paging-compose:3.5.3")
 
     // Compose (https://developer.android.com/jetpack/compose/bom/bom-mapping)
-    implementation(platform("androidx.compose:compose-bom:2025.08.01"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
@@ -98,13 +101,13 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
-    // Accompanist (https://google.github.io/accompanist/)
-    implementation("com.google.accompanist:accompanist-themeadapter-material3:0.36.0")
+    // Material Components for XML theme (https://github.com/material-components/material-components-android)
+    implementation("com.google.android.material:material:1.14.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
-    testImplementation("org.mockito:mockito-inline:5.2.0")
-    testImplementation("org.mockito.kotlin:mockito-kotlin:6.0.0")
-    testImplementation("androidx.paging:paging-testing:3.3.6")
+    testImplementation("org.mockito:mockito-core:5.25.0")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
+    testImplementation("androidx.paging:paging-testing:3.5.3")
 }

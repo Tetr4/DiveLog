@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -22,10 +21,7 @@ import androidx.compose.ui.unit.dp
 import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.localization.primaryLocale
-import cloud.mike.divelog.localization.toIntegerOrNull
-import cloud.mike.divelog.localization.toNumberOrNull
 import cloud.mike.divelog.ui.DiveTheme
-import cloud.mike.divelog.ui.common.contentWindowInsetsWithCutout
 import cloud.mike.divelog.ui.common.states.ErrorState
 import cloud.mike.divelog.ui.common.states.LoadingState
 import cloud.mike.divelog.ui.edit.items.BuddyItem
@@ -46,34 +42,21 @@ fun EditScreen(
     onFetchDiveData: () -> Unit,
     onSave: (DiveData) -> Unit,
 ) {
-    val formState = rememberFormState(
-        dive = (uiState.diveState as? DiveState.Update)?.dive,
-        defaultNumber = (uiState.diveState as? DiveState.Create)?.nextDiveNumber,
-    )
-    val snackbarHostState = remember { SnackbarHostState() }
     val locale = primaryLocale
+    val snackbarHostState = remember { SnackbarHostState() }
+    val formState = when (val diveState = uiState.diveState) {
+        is DiveState.Loading, is DiveState.Error -> null
+        is DiveState.Create -> rememberFormState(dive = null, defaultNumber = diveState.nextDiveNumber)
+        is DiveState.Update -> rememberFormState(dive = diveState.dive)
+    }
 
     suspend fun showError(message: ErrorMessage) {
         snackbarHostState.showSnackbar(message.content)
     }
 
     fun onSaveClicked() {
-        // Save button should only be enabled if all required fields are set.
-        check(formState.canBeSaved)
-        val data = DiveData(
-            // Format validation is done by text fields, so no need to check here.
-            number = formState.number.trim().takeIf { it.isNotBlank() }
-                ?.toIntegerOrNull(locale) ?: error("Number is required"),
-            startDate = formState.startDate ?: error("Start date is required"),
-            startTime = formState.startTime,
-            duration = formState.duration ?: error("Duration is required"),
-            location = formState.location.trim().takeIf { it.isNotBlank() },
-            maxDepthMeters = formState.maxDepthMeters.trim().takeIf { it.isNotBlank() }
-                ?.toNumberOrNull(locale)?.toFloat(),
-            buddy = formState.buddy.trim().takeIf { it.isNotBlank() },
-            notes = formState.notes.trim().takeIf { it.isNotBlank() },
-        )
-        onSave(data)
+        check(formState?.canBeSaved == true) // Form must be loaded and fields filled
+        onSave(formState.toDiveData(locale))
     }
 
     LaunchedEffect(uiState.saveState) {
@@ -90,11 +73,10 @@ fun EditScreen(
 
     Scaffold(
         // TODO show confirmation dialog if unsaved data
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsetsWithCutout,
         topBar = {
             EditDiveAppBar(
                 diveState = uiState.diveState,
-                saveEnabled = formState.canBeSaved,
+                saveEnabled = formState?.canBeSaved == true,
                 saving = uiState.saveState is SaveState.Saving,
                 onClose = onClose,
                 onSave = ::onSaveClicked,
@@ -117,7 +99,7 @@ fun EditScreen(
             is DiveState.Create, is DiveState.Update -> ContentState(
                 modifier = Modifier.consumeWindowInsets(innerPadding),
                 contentPadding = innerPadding,
-                formState = formState,
+                formState = formState ?: error("Form not initialized"),
             )
         }
     }

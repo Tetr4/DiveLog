@@ -7,15 +7,15 @@ import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.ImportExport
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults.rememberPlainTooltipPositionProvider
+import androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,7 +25,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import cloud.mike.divelog.App
 import cloud.mike.divelog.R
 import cloud.mike.divelog.ui.DiveTheme
-import cloud.mike.divelog.ui.common.windowInsetsWithCutout
 
 @Composable
 fun HomeBottomBar(
@@ -37,7 +36,6 @@ fun HomeBottomBar(
 ) {
     BottomAppBar(
         modifier = modifier,
-        windowInsets = BottomAppBarDefaults.windowInsetsWithCutout,
         actions = {
             TooltipButton(
                 icon = Icons.Filled.Bluetooth,
@@ -78,7 +76,7 @@ private fun TooltipButton(
 ) {
     TooltipBox(
         modifier = modifier,
-        positionProvider = rememberPlainTooltipPositionProvider(),
+        positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
             PlainTooltip {
                 Text(description)

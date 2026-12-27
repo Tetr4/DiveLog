@@ -25,8 +25,7 @@ fun LocationItem(
         FormIcon(Icons.Default.LocationOn)
         FormTextField(
             modifier = Modifier.weight(1f),
-            value = formState.location,
-            onValueChange = { formState.location = it },
+            state = formState.location,
             placeholder = stringResource(R.string.edit_dive_placeholder_add_location),
         )
     }

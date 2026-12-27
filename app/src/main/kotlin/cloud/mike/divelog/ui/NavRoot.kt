@@ -1,34 +1,46 @@
 package cloud.mike.divelog.ui
 
 import androidx.compose.runtime.Composable
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import cloud.mike.divelog.ui.detail.DetailRoute
 import cloud.mike.divelog.ui.detail.detailScreen
-import cloud.mike.divelog.ui.detail.showDetail
+import cloud.mike.divelog.ui.edit.EditRoute
 import cloud.mike.divelog.ui.edit.editScreen
-import cloud.mike.divelog.ui.edit.showAdd
-import cloud.mike.divelog.ui.edit.showEdit
-import cloud.mike.divelog.ui.home.HOME_ROUTE
+import cloud.mike.divelog.ui.home.HomeRoute
 import cloud.mike.divelog.ui.home.homeScreen
 
 @Composable
 fun NavRoot() {
-    val mainController = rememberNavController()
-    NavHost(
-        navController = mainController,
-        startDestination = HOME_ROUTE,
-    ) {
-        homeScreen(
-            onShowDetail = mainController::showDetail,
-            onShowAdd = mainController::showAdd,
-        )
-        detailScreen(
-            onShowEdit = mainController::showEdit,
-            onNavigateUp = mainController::navigateUp,
-        )
-        editScreen(
-            onNavigateUp = mainController::navigateUp,
-            onShowDetail = mainController::showDetail,
-        )
+    val backStack = rememberNavBackStack(HomeRoute)
+
+    fun navigateUp() {
+        if (backStack.size > 1) backStack.removeLastOrNull()
     }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = ::navigateUp,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            homeScreen(
+                onShowDetail = { backStack.add(DetailRoute(it)) },
+                onShowAdd = { backStack.add(EditRoute()) },
+            )
+            detailScreen(
+                onShowEdit = { backStack.add(EditRoute(it)) },
+                onNavigateUp = ::navigateUp,
+            )
+            editScreen(
+                onNavigateUp = ::navigateUp,
+                onShowDetail = { backStack.add(DetailRoute(it)) },
+            )
+        },
+    )
 }

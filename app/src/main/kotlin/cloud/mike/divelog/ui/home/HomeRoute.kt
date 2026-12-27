@@ -1,25 +1,23 @@
 package cloud.mike.divelog.ui.home
 
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
 import cloud.mike.divelog.data.dives.Dive
+import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 
-const val HOME_ROUTE = "home"
+@Serializable
+data object HomeRoute : NavKey
 
-fun NavGraphBuilder.homeScreen(
+fun EntryProviderScope<NavKey>.homeScreen(
     onShowDetail: (Dive) -> Unit,
     onShowAdd: () -> Unit,
 ) {
-    composable(HOME_ROUTE) {
+    entry<HomeRoute> {
         val viewModel: HomeViewModel = koinViewModel()
-        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         val diveItems = viewModel.dives.collectAsLazyPagingItems()
         HomeScreen(
-            uiState = uiState,
             diveItems = diveItems,
             onShowDetail = onShowDetail,
             onShowAdd = onShowAdd,

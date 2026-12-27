@@ -11,12 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,7 +37,6 @@ import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.backup.BackupSheet
-import cloud.mike.divelog.ui.common.contentWindowInsetsWithCutout
 import cloud.mike.divelog.ui.home.bottombar.HomeBottomBar
 import cloud.mike.divelog.ui.home.filters.TagFilters
 import cloud.mike.divelog.ui.home.list.DiveList
@@ -52,7 +50,6 @@ private val dragHandleVerticalPadding = 22.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    uiState: HomeState,
     diveItems: LazyPagingItems<DiveItem>,
     onShowDetail: (Dive) -> Unit,
     onShowAdd: () -> Unit,
@@ -60,8 +57,14 @@ fun HomeScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val importSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val backupSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val importSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    val backupSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
     val snackbarHostState = remember { SnackbarHostState() }
 
     fun showImport() = scope.launch { importSheetState.show() }
@@ -70,7 +73,6 @@ fun HomeScreen(
     suspend fun showError(message: ErrorMessage) = snackbarHostState.showSnackbar(message.content)
 
     Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsetsWithCutout,
         bottomBar = {
             HomeBottomBar(
                 onShowImport = ::showImport,
@@ -87,7 +89,6 @@ fun HomeScreen(
                 .padding(innerPadding),
             diveItems = diveItems,
             onDiveClicked = onShowDetail,
-            query = uiState.query,
             onQueryChanged = onSearch,
         )
     }
@@ -106,7 +107,6 @@ fun HomeScreen(
 fun SearchableList(
     diveItems: LazyPagingItems<DiveItem>,
     onDiveClicked: (Dive) -> Unit,
-    query: String,
     onQueryChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -115,9 +115,8 @@ fun SearchableList(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SearchView(
-            value = query,
-            onValueChange = onQueryChanged,
             placeholder = stringResource(R.string.home_placeholder_search),
+            onSearch = onQueryChanged,
         )
         Spacer(Modifier.height(8.dp))
         if (App.SHOW_FILTERS) {
@@ -186,7 +185,6 @@ private fun Preview() {
     )
     DiveTheme {
         HomeScreen(
-            uiState = HomeState(),
             diveItems = MutableStateFlow(pagingData).collectAsLazyPagingItems(),
             onShowDetail = {},
             onShowAdd = {},

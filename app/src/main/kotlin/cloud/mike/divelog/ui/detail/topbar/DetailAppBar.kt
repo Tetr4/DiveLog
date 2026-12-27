@@ -8,12 +8,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,10 +27,8 @@ import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.localization.formatDiveNumber
 import cloud.mike.divelog.ui.DiveTheme
-import cloud.mike.divelog.ui.common.windowInsetsWithCutout
 import cloud.mike.divelog.ui.detail.DeleteState
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailAppBar(
     dive: Dive?,
@@ -59,7 +55,6 @@ fun DetailAppBar(
 
     TopAppBar(
         modifier = modifier,
-        windowInsets = TopAppBarDefaults.windowInsetsWithCutout,
         navigationIcon = {
             NavButton(onClick = onNavigateUp)
         },

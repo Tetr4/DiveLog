@@ -65,13 +65,13 @@ fun BackupIdleView(
         ListItem(
             modifier = Modifier.clickable(onClick = ::showCreateDocument),
             leadingContent = { Icon(Icons.Default.Backup, contentDescription = null) },
-            headlineContent = { Text(stringResource(R.string.backup_button_create_backup)) },
+            content = { Text(stringResource(R.string.backup_button_create_backup)) },
             colors = itemColors,
         )
         ListItem(
             modifier = Modifier.clickable(onClick = ::showOpenDocument),
             leadingContent = { Icon(Icons.Default.Restore, contentDescription = null) },
-            headlineContent = { Text(stringResource(R.string.backup_button_restore_backup)) },
+            content = { Text(stringResource(R.string.backup_button_restore_backup)) },
             colors = itemColors,
         )
     }

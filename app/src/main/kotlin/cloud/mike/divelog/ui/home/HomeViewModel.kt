@@ -11,10 +11,8 @@ import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.data.dives.DiveRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
 /** A list item, which is either a date header or dive data. */
@@ -26,14 +24,9 @@ sealed interface DiveItem {
     data class Item(val dive: Dive, override val id: String = dive.id.toString()) : DiveItem
 }
 
-@Immutable
-data class HomeState(
-    val query: String = "",
-)
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
-    private val diveRepo: DiveRepository,
+    diveRepo: DiveRepository,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -43,9 +36,6 @@ class HomeViewModel(
             .map { it.addDateHeaders() }
             .cachedIn(viewModelScope)
     }
-
-    val uiState = query.map(::HomeState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeState())
 
     fun search(query: String) {
         this.query.value = query

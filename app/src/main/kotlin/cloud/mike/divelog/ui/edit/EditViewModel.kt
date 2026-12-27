@@ -1,7 +1,6 @@
 package cloud.mike.divelog.ui.edit
 
 import androidx.compose.runtime.Immutable
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cloud.mike.divelog.data.dives.Dive
@@ -57,7 +56,7 @@ data class EditState(
 )
 
 class EditViewModel(
-    private val savedStateHandle: SavedStateHandle,
+    private val route: EditRoute,
     private val diveRepo: DiveRepository,
     private val errorService: ErrorService,
 ) : ViewModel() {
@@ -80,7 +79,7 @@ class EditViewModel(
             try {
                 diveState.update { DiveState.Loading }
                 // If diveId is given, we are editing an existing dive. Otherwise we are creating a new dive.
-                val diveId = savedStateHandle.diveId
+                val diveId = route.diveId
                 if (diveId != null) {
                     val dive = diveRepo.getDiveStream(diveId).first() ?: error("Dive not found")
                     diveState.update { DiveState.Update(dive) }

@@ -48,7 +48,7 @@ fun TagFilters(modifier: Modifier = Modifier) {
             leadingIcon = { Icon(Icons.Default.Place, contentDescription = null) },
             label = { Text("Egypt") },
         )
-        (0..5).map { index ->
+        repeat(6) { index ->
             FilterChip(
                 selected = false,
                 onClick = {},

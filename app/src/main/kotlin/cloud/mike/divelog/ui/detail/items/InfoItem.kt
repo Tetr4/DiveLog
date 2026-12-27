@@ -33,7 +33,7 @@ fun InfoItem(
                 containerColor = Color.Transparent,
             ),
             leadingContent = { Icon(Icons.Default.Event, contentDescription = null) },
-            headlineContent = { Headline(date = startDate, time = startTime) },
+            content = { Headline(date = startDate, time = startTime) },
             supportingContent = { Infoline(duration = duration) },
         )
     }

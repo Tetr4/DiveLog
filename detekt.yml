@@ -1,6 +1,3 @@
-build:
-  maxIssues: 0
-
 naming:
   FunctionNaming:
     # Composable functions have uppercase names
@@ -10,7 +7,7 @@ naming:
 complexity:
   LongParameterList:
     # Composables often have lots of args (with defaults)
-    functionThreshold: 8
+    allowedFunctionParameters: 7
     ignoreDefaultParameters: true
 
 exceptions:
@@ -18,32 +15,22 @@ exceptions:
     # Allow top level catch all handlers
     active: false
 
-performance:
-  SpreadOperator:
-    # This is optimised since Kotlin 1.1.60
+ktlint:
+  # Allow composable arguments on their own lines
+  FunctionSignature:
     active: false
-
-formatting:
-  MaximumLineLength:
-    # Use style rule instead
+  # Allow data class arguments on their own lines
+  ClassSignature:
     active: false
-  FinalNewline:
-    # This is just annoying
+  # Prefer functions or composables for structure instead of newlines within blocks
+  BlankLineBetweenWhenConditions:
     active: false
-  TrailingCommaOnCallSite:
-    active: true
-  TrailingCommaOnDeclarationSite:
-    active: true
 
 style:
-  MaxLineLength:
-    maxLineLength: 120
-  NewLineAtEndOfFile:
-    active: false
   MagicNumber:
     # This is fine, e.g. for accessing by index
     active: false
-  UnusedPrivateMember:
+  UnusedPrivateFunction:
     # Keep composable previews
     ignoreAnnotated:
       - Preview

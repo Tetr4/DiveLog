@@ -121,7 +121,8 @@ internal class OstcConnection(
             .subscribeData(onSubscribed = { connection.sendByte(command) })
             .onEach { credits-- }
             .onEach { ensureCredits() }
-            .onFirst { commandParameters?.let { connection.sendData(it) } } // Send payload after command echo response
+            // Send payload after command echo response
+            .onFirst { commandParameters?.let { params -> connection.sendData(params) } }
             .runningReduce { accumulator, value -> accumulator + value } // Combine message payloads
             // Stop when combined response (minus echo and stop byte) has expected length
             .first { (it.size - 2 >= responseLengthBytes) || (checkStopByte && it.isStopByte) }

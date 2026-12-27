@@ -1,9 +1,9 @@
 package cloud.mike.divelog.persistence
 
-import androidx.room.AutoMigration
-import androidx.room.Database
-import androidx.room.RoomDatabase
-import androidx.room.TypeConverters
+import androidx.room3.AutoMigration
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
 import cloud.mike.divelog.persistence.converters.DurationConverter
 import cloud.mike.divelog.persistence.converters.IntArrayConverter
 import cloud.mike.divelog.persistence.converters.LocalDateConverter
@@ -25,7 +25,7 @@ import cloud.mike.divelog.persistence.dives.DivesDao
         AutoMigration(from = 1, to = 2), // Add buddy field
     ],
 )
-@TypeConverters(
+@ColumnTypeConverters(
     LocalDateConverter::class,
     LocalTimeConverter::class,
     DurationConverter::class,

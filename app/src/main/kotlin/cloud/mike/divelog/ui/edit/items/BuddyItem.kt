@@ -27,8 +27,7 @@ fun BuddyItem(
         FormIcon(Icons.Filled.Group)
         FormTextField(
             modifier = Modifier.weight(1f),
-            value = formState.buddy,
-            onValueChange = { formState.buddy = it },
+            state = formState.buddy,
             placeholder = stringResource(R.string.edit_dive_placeholder_add_buddy),
             keyboardOptions = KeyboardOptions.Default.copy(
                 capitalization = KeyboardCapitalization.Words,
