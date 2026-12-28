@@ -20,6 +20,9 @@ Supported dive computers:
 - [OSTC](./docs/OSTC.md)
 - [Shearwater Perdix](./docs/Shearwater.md)
 
+Supported file formats:
+- [UDDF](https://streit.cc/dive/) (not all fields are supported yet)
+
 
 ## Modules
 - `app`: The UI layer with compose views, viewmodels, resources, etc.

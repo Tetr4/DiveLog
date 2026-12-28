@@ -125,6 +125,7 @@ class EditViewModel(
             number = data.number,
             location = data.location?.let {
                 DiveLocation(
+                    // TODO Dropdown with existing entries to prevent duplicates?
                     id = UUID.randomUUID(),
                     name = data.location,
                     coordinates = null,

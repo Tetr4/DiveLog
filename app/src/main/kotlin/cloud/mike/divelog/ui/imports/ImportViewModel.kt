@@ -3,6 +3,7 @@ package cloud.mike.divelog.ui.imports
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cloud.mike.divelog.data.dives.DiveRepository
+import cloud.mike.divelog.data.dives.containsDiveAt
 import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.data.importer.ImportConnectionState
 import cloud.mike.divelog.data.importer.Importer

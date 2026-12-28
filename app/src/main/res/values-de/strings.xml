@@ -21,7 +21,7 @@
     <!-- Home -->
     <string name="home_button_add_dive">Tauchgang hinzufügen</string>
     <string name="home_button_bluetooth_import">Bluetooth-Import</string>
-    <string name="home_button_backup">Sicherung</string>
+    <string name="home_button_backup">Import &amp; Export</string>
     <string name="home_button_dive_spots">Tauchplätze</string>
     <string name="home_date_header_label_today">Heute</string>
     <string name="home_date_header_label_yesterday">Gestern</string>
@@ -53,8 +53,10 @@
     <!-- Backup -->
     <string name="backup_button_create_backup">Sicherung erstellen</string>
     <string name="backup_button_restore_backup">Sicherung wiederherstellen</string>
-    <string name="backup_status_backup_created">Sicherung erstellt</string>
-    <string name="backup_status_backup_restored">Sicherung wiederhergestellt</string>
+    <string name="backup_button_export_uddf">Tauchgänge exportieren (UDDF)</string>
+    <string name="backup_button_import_uddf">Tauchgänge importieren (UDDF)</string>
+    <string name="backup_status_backup_created">Export abgeschlossen</string>
+    <string name="backup_status_backup_restored">Import abgeschlossen</string>
 
     <!-- Detail -->
     <string name="dive_detail_button_delete_dive">Tauchgang löschen</string>

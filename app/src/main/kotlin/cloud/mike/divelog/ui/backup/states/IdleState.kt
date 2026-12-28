@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -26,55 +28,99 @@ import cloud.mike.divelog.R
 import cloud.mike.divelog.ui.DiveTheme
 import java.time.LocalDate
 
-private const val DB_MIME_TYPE = "application/octet-stream"
+private const val MIME_TYPE_OCTET_STREAM = "application/octet-stream"
+private const val MIME_TYPE_XML = "text/xml"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BackupIdleView(
     onStartBackup: (Uri) -> Unit,
     onRestoreBackup: (Uri) -> Unit,
+    onExportUddf: (Uri) -> Unit,
+    onImportUddf: (Uri) -> Unit,
     modifier: Modifier = Modifier,
     itemColors: ListItemColors = ListItemDefaults.colors(
         containerColor = BottomSheetDefaults.ContainerColor,
     ),
 ) {
-    val createDocumentLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument(DB_MIME_TYPE),
-        onResult = { uri -> uri?.let(onStartBackup) },
-    )
-
-    val openDocumentLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-        onResult = { uri -> uri?.let(onRestoreBackup) },
-    )
-
-    fun showCreateDocument() {
-        val timestamp = LocalDate.now().toString() // ISO-8601
-        createDocumentLauncher.launch("divelog-$timestamp.db")
-    }
-
-    fun showOpenDocument() {
-        openDocumentLauncher.launch(arrayOf(DB_MIME_TYPE))
-    }
-
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ListItem(
-            modifier = Modifier.clickable(onClick = ::showCreateDocument),
-            leadingContent = { Icon(Icons.Default.Backup, contentDescription = null) },
-            content = { Text(stringResource(R.string.backup_button_create_backup)) },
-            colors = itemColors,
-        )
-        ListItem(
-            modifier = Modifier.clickable(onClick = ::showOpenDocument),
-            leadingContent = { Icon(Icons.Default.Restore, contentDescription = null) },
-            content = { Text(stringResource(R.string.backup_button_restore_backup)) },
-            colors = itemColors,
-        )
+        CreateBackupItem(onStartBackup = onStartBackup, colors = itemColors)
+        RestoreBackupItem(onRestoreBackup = onRestoreBackup, colors = itemColors)
+        ExportUddfItem(onExportUddf = onExportUddf, colors = itemColors)
+        ImportUddfItem(onImportUddf = onImportUddf, colors = itemColors)
     }
+}
+
+@Composable
+private fun CreateBackupItem(
+    onStartBackup: (Uri) -> Unit,
+    colors: ListItemColors,
+) {
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument(MIME_TYPE_OCTET_STREAM),
+        onResult = { uri -> uri?.let(onStartBackup) },
+    )
+    ListItem(
+        modifier = Modifier.clickable { launcher.launch("divelog-${LocalDate.now()}.db") },
+        leadingContent = { Icon(Icons.Default.Save, contentDescription = null) },
+        content = { Text(stringResource(R.string.backup_button_create_backup)) },
+        colors = colors,
+    )
+}
+
+@Composable
+private fun RestoreBackupItem(
+    onRestoreBackup: (Uri) -> Unit,
+    colors: ListItemColors,
+) {
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+        onResult = { uri -> uri?.let(onRestoreBackup) },
+    )
+    ListItem(
+        modifier = Modifier.clickable { launcher.launch(arrayOf(MIME_TYPE_OCTET_STREAM)) },
+        leadingContent = { Icon(Icons.Default.Restore, contentDescription = null) },
+        content = { Text(stringResource(R.string.backup_button_restore_backup)) },
+        colors = colors,
+    )
+}
+
+@Composable
+private fun ExportUddfItem(
+    onExportUddf: (Uri) -> Unit,
+    colors: ListItemColors,
+) {
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument(MIME_TYPE_XML),
+        onResult = { uri -> uri?.let(onExportUddf) },
+    )
+    ListItem(
+        modifier = Modifier.clickable { launcher.launch("divelog-${LocalDate.now()}.uddf") },
+        leadingContent = { Icon(Icons.Default.FileUpload, contentDescription = null) },
+        content = { Text(stringResource(R.string.backup_button_export_uddf)) },
+        colors = colors,
+    )
+}
+
+@Composable
+private fun ImportUddfItem(
+    onImportUddf: (Uri) -> Unit,
+    colors: ListItemColors,
+) {
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+        onResult = { uri -> uri?.let(onImportUddf) },
+    )
+    ListItem(
+        modifier = Modifier.clickable { launcher.launch(arrayOf(MIME_TYPE_XML)) },
+        leadingContent = { Icon(Icons.Default.FileDownload, contentDescription = null) },
+        content = { Text(stringResource(R.string.backup_button_import_uddf)) },
+        colors = colors,
+    )
 }
 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
@@ -85,6 +131,8 @@ private fun Preview() {
         BackupIdleView(
             onStartBackup = {},
             onRestoreBackup = {},
+            onExportUddf = {},
+            onImportUddf = {},
         )
     }
 }
