@@ -13,6 +13,7 @@ data object HomeRoute : NavKey
 fun EntryProviderScope<NavKey>.homeScreen(
     onShowDetail: (Dive) -> Unit,
     onShowAdd: () -> Unit,
+    onShowDiveSpots: () -> Unit,
 ) {
     entry<HomeRoute> {
         val viewModel: HomeViewModel = koinViewModel()
@@ -21,6 +22,7 @@ fun EntryProviderScope<NavKey>.homeScreen(
             diveItems = diveItems,
             onShowDetail = onShowDetail,
             onShowAdd = onShowAdd,
+            onShowDiveSpots = onShowDiveSpots,
             onSearch = viewModel::search,
         )
     }

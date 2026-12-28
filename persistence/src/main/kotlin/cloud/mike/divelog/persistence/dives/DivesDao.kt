@@ -15,6 +15,7 @@ import java.util.UUID
 
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
+@Suppress("TooManyFunctions") // One function per query
 interface DivesDao {
 
     @Transaction
@@ -39,6 +40,17 @@ interface DivesDao {
         """,
     )
     fun getDivesPages(query: String): PagingSource<Int, DiveWithLocationAndProfile>
+
+    /** Locations with valid coordinates, which are used by at least one dive. */
+    @Query(
+        """
+            SELECT * FROM locations
+            WHERE id IN (SELECT locationId FROM dives)
+                AND latitude BETWEEN -90 AND 90
+                AND longitude BETWEEN -180 AND 180
+        """,
+    )
+    fun getDiveSites(): Flow<List<DiveLocationDto>>
 
     @Query("SELECT EXISTS(SELECT * FROM dives WHERE startDate = :startDate AND startTime IS :startTime)")
     suspend fun diveExists(startDate: LocalDate, startTime: LocalTime?): Boolean

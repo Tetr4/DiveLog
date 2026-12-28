@@ -20,7 +20,7 @@ internal fun DiveWithLocationAndProfile.toEntity() = Dive(
     notes = dive.notes,
 )
 
-private fun DiveLocationDto.toEntity() = DiveLocation(
+internal fun DiveLocationDto.toEntity() = DiveLocation(
     id = id,
     name = name,
     coordinates = GeoCoordinates.fromNullable(latitude = latitude, longitude = longitude),

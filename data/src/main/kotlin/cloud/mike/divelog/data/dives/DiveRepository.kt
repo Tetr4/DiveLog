@@ -46,6 +46,9 @@ class DiveRepository(
     suspend fun getNextDiveNumber(): Int = (divesDao.getMaxDiveNumber() ?: 0) + 1
     suspend fun containsDiveAt(startDate: LocalDate, startTime: LocalTime?) =
         divesDao.diveExists(startDate = startDate, startTime = startTime)
+
+    fun getDiveSitesStream(): Flow<List<DiveLocation>> =
+        divesDao.getDiveSites().map { sites -> sites.map { it.toEntity() } }
 }
 
 private class FakePagingSource : PagingSource<Int, Dive>() {

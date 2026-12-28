@@ -30,6 +30,8 @@
     <string name="home_placeholder_search">Tauchgänge durchsuchen</string>
     <string name="home_dive_title_empty">Tauchgang %1$s</string>
 
+    <!-- Map -->
+
     <!-- Import -->
     <string name="import_button_download_dives">Tauchgänge herunterladen</string>
     <string name="import_button_enable_bluetooth">Bluetooth aktivieren</string>

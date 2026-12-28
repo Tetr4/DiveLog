@@ -30,6 +30,8 @@
     <string name="home_placeholder_search">Search dives</string>
     <string name="home_dive_title_empty">Dive %1$s</string>
 
+    <!-- Map -->
+
     <!-- Import -->
     <string name="import_button_download_dives">Download dives</string>
     <string name="import_button_enable_bluetooth">Enable Bluetooth</string>
