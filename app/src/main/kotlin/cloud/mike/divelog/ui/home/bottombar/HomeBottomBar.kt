@@ -27,6 +27,7 @@ import cloud.mike.divelog.ui.DiveTheme
 
 @Composable
 fun HomeBottomBar(
+    showDiveSpots: Boolean,
     onShowImport: () -> Unit,
     onShowDiveSpots: () -> Unit,
     onShowBackup: () -> Unit,
@@ -46,11 +47,13 @@ fun HomeBottomBar(
                 description = stringResource(R.string.home_button_backup),
                 onClick = onShowBackup,
             )
-            TooltipButton(
-                icon = Icons.Filled.Map,
-                description = stringResource(R.string.home_button_dive_spots),
-                onClick = onShowDiveSpots,
-            )
+            if (showDiveSpots) {
+                TooltipButton(
+                    icon = Icons.Filled.Map,
+                    description = stringResource(R.string.home_button_dive_spots),
+                    onClick = onShowDiveSpots,
+                )
+            }
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onShowAdd) {
@@ -93,6 +96,7 @@ private fun TooltipButton(
 private fun Preview() {
     DiveTheme {
         HomeBottomBar(
+            showDiveSpots = true,
             onShowImport = {},
             onShowDiveSpots = {},
             onShowBackup = {},

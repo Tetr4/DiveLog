@@ -49,6 +49,7 @@ private val dragHandleVerticalPadding = 22.dp
 @Composable
 fun HomeScreen(
     diveItems: LazyPagingItems<DiveItem>,
+    hasDiveSites: Boolean,
     onShowDetail: (Dive) -> Unit,
     onShowAdd: () -> Unit,
     onShowDiveSpots: () -> Unit,
@@ -72,6 +73,7 @@ fun HomeScreen(
     Scaffold(
         bottomBar = {
             HomeBottomBar(
+                showDiveSpots = hasDiveSites,
                 onShowImport = ::showImport,
                 onShowDiveSpots = onShowDiveSpots,
                 onShowBackup = ::showBackup,
@@ -183,6 +185,7 @@ private fun Preview() {
     DiveTheme {
         HomeScreen(
             diveItems = MutableStateFlow(pagingData).collectAsLazyPagingItems(),
+            hasDiveSites = true,
             onShowDetail = {},
             onShowAdd = {},
             onShowDiveSpots = {},

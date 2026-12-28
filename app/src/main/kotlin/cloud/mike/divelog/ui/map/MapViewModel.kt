@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import cloud.mike.divelog.data.dives.DiveLocation
 import cloud.mike.divelog.data.dives.DiveRepository
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -17,7 +18,7 @@ sealed interface DiveSitesState {
 
 class MapViewModel(diveRepo: DiveRepository) : ViewModel() {
 
-    val uiState = diveRepo.getDiveSitesStream()
-        .map<_, DiveSitesState>(DiveSitesState::Content)
+    val uiState: StateFlow<DiveSitesState> = diveRepo.getDiveSitesStream()
+        .map(DiveSitesState::Content)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DiveSitesState.Loading)
 }
