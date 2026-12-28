@@ -2,17 +2,17 @@ package cloud.mike.divelog.data.importer.shearwater
 
 import cloud.mike.divelog.bluetooth.connector.Connection
 import cloud.mike.divelog.data.dives.Dive
-import cloud.mike.divelog.data.importer.ImportConnection
+import cloud.mike.divelog.data.importer.DiveComputerConnection
+import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.data.importer.shearwater.frames.DiveData
 import cloud.mike.divelog.data.importer.shearwater.frames.ManifestRecord
 import cloud.mike.divelog.data.importer.shearwater.frames.parseDiveData
 import cloud.mike.divelog.data.importer.shearwater.frames.parseManifestRecords
-import java.time.LocalDateTime
 
 private const val MANIFEST_ADDRESS_START = 0xE0000000
 private const val MANIFEST_SIZE_BYTES = 1536
 private const val DIVE_ADDRESS_BASE = 0x80000000
-private const val DIVE_SIZE_BYTES = 16777215
+private const val MAX_DIVE_SIZE_BYTES = 0xFFFFFF
 private const val RECORDS_PER_MANIFEST = MANIFEST_SIZE_BYTES / ManifestRecord.SIZE_BYTES
 
 /**
@@ -23,33 +23,33 @@ private const val RECORDS_PER_MANIFEST = MANIFEST_SIZE_BYTES / ManifestRecord.SI
  */
 internal class ShearwaterConnection(
     private val connection: Connection,
-) : ImportConnection {
+) : DiveComputerConnection {
 
-    // TODO This was not tested yet.
-    override suspend fun fetchDives(
-        initialDiveNumber: Int,
-        isAlreadyImported: suspend (LocalDateTime) -> Boolean,
-        onProgress: suspend (Float) -> Unit,
-    ): List<Dive> {
-        val recordsToImport = connection.fetchManifestRecords()
+    override suspend fun fetchDiveList(): List<DiveMini> = connection.useSerialPort {
+        fetchManifestRecords()
             .filterIsInstance<ManifestRecord.Dive>()
-            .filter { !isAlreadyImported(it.timestamp) }
-        return recordsToImport
-            .map { record -> connection.fetchDiveData(record) }
-            .mapIndexed { index, data -> data.toDive(initialDiveNumber + index) }
+            .map { it.toDiveMini() }
+    }
+
+    override suspend fun fetchDiveDetails(dive: DiveMini): Dive {
+        val record = dive.payload as ManifestRecord.Dive
+        val data = connection.useSerialPort { fetchDiveData(record) }
+        return data.toDive(record.diveNumber)
     }
 }
 
-private suspend fun Connection.fetchManifestRecords(): List<ManifestRecord> = buildList {
+private suspend fun SerialPort.fetchManifestRecords(): List<ManifestRecord> = buildList {
     do {
-        // TODO This is broken. Fetch a different page every time.
+        // Device returns the next page every time we download this address
         val page = fetchManifestPage()
         addAll(page)
     } while (page.size == RECORDS_PER_MANIFEST) // last page is only partially filled or empty
 }
 
-private suspend fun Connection.fetchManifestPage(): List<ManifestRecord> =
-    downloadMemory(MANIFEST_ADDRESS_START, MANIFEST_SIZE_BYTES).parseManifestRecords()
+private suspend fun SerialPort.fetchManifestPage(): List<ManifestRecord> =
+    downloadMemory(MANIFEST_ADDRESS_START, MANIFEST_SIZE_BYTES, compressed = false)
+        .parseManifestRecords()
+        .takeWhile { it != ManifestRecord.Unknown } // Unused records at the end of the page
 
-private suspend fun Connection.fetchDiveData(record: ManifestRecord.Dive): DiveData =
-    downloadMemory(DIVE_ADDRESS_BASE + record.diveAddress, DIVE_SIZE_BYTES).parseDiveData()
+private suspend fun SerialPort.fetchDiveData(record: ManifestRecord.Dive): DiveData =
+    downloadMemory(DIVE_ADDRESS_BASE + record.diveAddress, MAX_DIVE_SIZE_BYTES, compressed = true).parseDiveData()

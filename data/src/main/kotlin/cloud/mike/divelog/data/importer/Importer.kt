@@ -11,7 +11,7 @@ import cloud.mike.divelog.bluetooth.precondition.PreconditionState.BLUETOOTH_NOT
 import cloud.mike.divelog.bluetooth.precondition.PreconditionState.BLUETOOTH_NOT_ENABLED
 import cloud.mike.divelog.bluetooth.precondition.PreconditionState.READY
 import cloud.mike.divelog.bluetooth.utils.aliasOrNull
-import cloud.mike.divelog.bluetooth.utils.nameOrNull
+import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.data.importer.ImportConnectionState.BluetoothNotAvailable
 import cloud.mike.divelog.data.importer.ImportConnectionState.BluetoothNotEnabled
 import cloud.mike.divelog.data.importer.ImportConnectionState.Connected
@@ -69,18 +69,38 @@ class Importer(
 
     val errorFlow = autoConnector.error
 
-    val connection: ImportConnection?
-        get() {
-            val bleConnection = autoConnector.connection ?: return null
-            val device = deviceProvider.device ?: return null
-            return when (device.diveComputerType) {
-                DiveComputerType.OSTC -> OstcConnection(bleConnection, onDisconnect = ::disconnect)
-                DiveComputerType.SHEARWATER -> ShearwaterConnection(bleConnection)
-                null -> error("Unsupported device ${device.nameOrNull}")
-            }
-        }
-
     fun connect() = autoConnector.connect()
 
     fun disconnect() = autoConnector.disconnect()
+
+    /**
+     * Fetches dives from dive computer.
+     *
+     * At certain steps actions are requests from caller via callbacks:
+     * - [selectDives]: Let user choose which dives to import.
+     * - [onProgress]: Show download progress (0 to 1).
+     */
+    suspend fun fetchDives(
+        selectDives: suspend (List<DiveMini>) -> List<DiveMini>,
+        onProgress: (Float) -> Unit,
+    ): List<Dive> {
+        val connection = createConnection() ?: error("Not connected")
+        connection.initialize()
+        val selected = selectDives(connection.fetchDiveList())
+        val dives = selected.mapIndexed { index, dive ->
+            onProgress(index.toFloat() / selected.size)
+            connection.fetchDiveDetails(dive)
+        }
+        connection.finish()
+        return dives
+    }
+
+    private fun createConnection(): DiveComputerConnection? {
+        val bleConnection = autoConnector.connection ?: return null
+        return when (deviceProvider.device?.diveComputerType) {
+            DiveComputerType.OSTC -> OstcConnection(bleConnection, onDisconnect = ::disconnect)
+            DiveComputerType.SHEARWATER -> ShearwaterConnection(bleConnection)
+            null -> null
+        }
+    }
 }

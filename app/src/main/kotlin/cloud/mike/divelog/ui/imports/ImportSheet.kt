@@ -11,13 +11,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cloud.mike.divelog.data.importer.DiveMini
 import cloud.mike.divelog.data.importer.ImportConnectionState
 import cloud.mike.divelog.data.importer.ImportConnectionState.BluetoothNotAvailable
 import cloud.mike.divelog.data.importer.ImportConnectionState.BluetoothNotEnabled
@@ -36,7 +37,8 @@ import cloud.mike.divelog.ui.imports.states.MissingPermissionView
 import cloud.mike.divelog.ui.imports.states.NotConnectedView
 import cloud.mike.divelog.ui.imports.states.TransferErrorView
 import cloud.mike.divelog.ui.imports.states.TransferIdleView
-import cloud.mike.divelog.ui.imports.states.TransferProgressView
+import cloud.mike.divelog.ui.imports.states.TransferLoadingView
+import cloud.mike.divelog.ui.imports.states.TransferSelectingView
 import cloud.mike.divelog.ui.imports.states.TransferSuccessView
 import com.sebaslogen.resaca.viewModelScoped
 import org.koin.java.KoinJavaComponent.getKoin
@@ -54,7 +56,8 @@ fun ImportSheet(
         uiState = uiState,
         onConnect = viewModel::connect,
         onDisconnect = viewModel::disconnect,
-        onStartTransfer = viewModel::startTransfer,
+        onStartImport = viewModel::startImport,
+        onSelectDives = viewModel::selectDives,
         onShowError = onShowError,
     )
 }
@@ -64,21 +67,17 @@ private fun ImportSheet(
     uiState: ImportState,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
-    onStartTransfer: () -> Unit,
+    onStartImport: () -> Unit,
+    onSelectDives: (List<DiveMini>) -> Unit,
     onShowError: suspend (ErrorMessage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val transferFinished = uiState.transferState is TransferState.Success
-
-    // Autoconnect when app is in foreground
-    if (!transferFinished) {
-        LifecycleEventEffect(Lifecycle.Event.ON_RESUME, onEvent = onConnect)
-        LifecycleEventEffect(Lifecycle.Event.ON_PAUSE, onEvent = onDisconnect)
-    }
-
-    // Disconnect after transmission
-    LaunchedEffect(transferFinished) {
-        if (transferFinished) onDisconnect()
+    // Stay connected until the app is paused, the sheet is closed or the transfer is finished
+    if (uiState.transferState !is TransferState.Success) {
+        LifecycleResumeEffect(Unit) {
+            onConnect()
+            onPauseOrDispose { onDisconnect() }
+        }
     }
 
     LaunchedEffect(uiState.connectionError) {
@@ -97,7 +96,8 @@ private fun ImportSheet(
         } else {
             ConnectionView(
                 uiState = uiState,
-                onStartTransfer = onStartTransfer,
+                onStartImport = onStartImport,
+                onSelectDives = onSelectDives,
             )
         }
     }
@@ -106,7 +106,8 @@ private fun ImportSheet(
 @Composable
 private fun ConnectionView(
     uiState: ImportState,
-    onStartTransfer: () -> Unit,
+    onStartImport: () -> Unit,
+    onSelectDives: (List<DiveMini>) -> Unit,
 ) {
     when (uiState.connectionState) {
         is BluetoothNotAvailable -> BluetoothNotAvailableView()
@@ -117,7 +118,8 @@ private fun ConnectionView(
         is Connecting -> ConnectingView(uiState.connectionState.deviceName)
         is Connected -> TransferView(
             transferState = uiState.transferState,
-            onStartTransfer = onStartTransfer,
+            onStartImport = onStartImport,
+            onSelectDives = onSelectDives,
         )
     }
 }
@@ -125,12 +127,21 @@ private fun ConnectionView(
 @Composable
 private fun TransferView(
     transferState: TransferState,
-    onStartTransfer: () -> Unit,
+    onStartImport: () -> Unit,
+    onSelectDives: (List<DiveMini>) -> Unit,
 ) {
     when (transferState) {
-        is TransferState.Idle -> TransferIdleView(onStartTransfer = onStartTransfer)
-        is TransferState.Transfering -> TransferProgressView(progress = transferState.progress)
-        is TransferState.Error -> TransferErrorView(message = transferState.message, onRetry = onStartTransfer)
+        is TransferState.Idle -> TransferIdleView(onStartImport = onStartImport)
+        is TransferState.Selecting -> TransferSelectingView(
+            modifier = Modifier.keepScreenOn(), // Device disconnects when screen turns off
+            dives = transferState.dives,
+            onSelectDives = onSelectDives,
+        )
+        is TransferState.Loading -> TransferLoadingView(
+            modifier = Modifier.keepScreenOn(),
+            progress = transferState.progress,
+        )
+        is TransferState.Error -> TransferErrorView(message = transferState.message, onRetry = onStartImport)
         is TransferState.Success -> TransferSuccessView(importedDives = transferState.importedDives)
     }
 }
@@ -162,7 +173,8 @@ private fun Preview(
                 ),
                 onConnect = {},
                 onDisconnect = {},
-                onStartTransfer = {},
+                onStartImport = {},
+                onSelectDives = {},
                 onShowError = {},
             )
         }

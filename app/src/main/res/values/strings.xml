@@ -33,11 +33,17 @@
     <!-- Import -->
     <string name="import_button_download_dives">Download dives</string>
     <string name="import_button_enable_bluetooth">Enable Bluetooth</string>
+    <plurals name="import_button_import_selection">
+        <item quantity="one">Import %1$d dive</item>
+        <item quantity="other">Import %1$d dives</item>
+    </plurals>
     <string name="import_button_pair">Pair device</string>
     <string name="import_button_request_permission">Grant Bluetooth permission</string>
+    <string name="import_label_select_all">Select all</string>
     <string name="import_status_bluetooth_not_available">Bluetooth is not available on your device.</string>
     <string name="import_status_connecting">Connecting to %1$s…</string>
     <string name="import_status_connecting_no_device_name">Connecting to device…</string>
+    <string name="import_status_no_new_dives">No new dives found.</string>
     <string name="import_status_not_connected">Not connected</string>
     <plurals name="import_status_success">
         <item quantity="one">%1$s dive was imported</item>
