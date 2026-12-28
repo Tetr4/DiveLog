@@ -56,8 +56,8 @@ fun ImportSheet(
         uiState = uiState,
         onConnect = viewModel::connect,
         onDisconnect = viewModel::disconnect,
-        onFetchDiveList = viewModel::fetchDiveList,
-        onImportDives = viewModel::importDives,
+        onStartImport = viewModel::startImport,
+        onSelectDives = viewModel::selectDives,
         onShowError = onShowError,
     )
 }
@@ -67,8 +67,8 @@ private fun ImportSheet(
     uiState: ImportState,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
-    onFetchDiveList: () -> Unit,
-    onImportDives: (List<DiveMini>) -> Unit,
+    onStartImport: () -> Unit,
+    onSelectDives: (List<DiveMini>) -> Unit,
     onShowError: suspend (ErrorMessage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -96,8 +96,8 @@ private fun ImportSheet(
         } else {
             ConnectionView(
                 uiState = uiState,
-                onFetchDiveList = onFetchDiveList,
-                onImportDives = onImportDives,
+                onStartImport = onStartImport,
+                onSelectDives = onSelectDives,
             )
         }
     }
@@ -106,8 +106,8 @@ private fun ImportSheet(
 @Composable
 private fun ConnectionView(
     uiState: ImportState,
-    onFetchDiveList: () -> Unit,
-    onImportDives: (List<DiveMini>) -> Unit,
+    onStartImport: () -> Unit,
+    onSelectDives: (List<DiveMini>) -> Unit,
 ) {
     when (uiState.connectionState) {
         is BluetoothNotAvailable -> BluetoothNotAvailableView()
@@ -118,8 +118,8 @@ private fun ConnectionView(
         is Connecting -> ConnectingView(uiState.connectionState.deviceName)
         is Connected -> TransferView(
             transferState = uiState.transferState,
-            onFetchDiveList = onFetchDiveList,
-            onImportDives = onImportDives,
+            onStartImport = onStartImport,
+            onSelectDives = onSelectDives,
         )
     }
 }
@@ -127,21 +127,21 @@ private fun ConnectionView(
 @Composable
 private fun TransferView(
     transferState: TransferState,
-    onFetchDiveList: () -> Unit,
-    onImportDives: (List<DiveMini>) -> Unit,
+    onStartImport: () -> Unit,
+    onSelectDives: (List<DiveMini>) -> Unit,
 ) {
     when (transferState) {
-        is TransferState.Idle -> TransferIdleView(onFetchDiveList = onFetchDiveList)
+        is TransferState.Idle -> TransferIdleView(onStartImport = onStartImport)
         is TransferState.Selecting -> TransferSelectingView(
             modifier = Modifier.keepScreenOn(), // Device disconnects when screen turns off
             dives = transferState.dives,
-            onImportDives = onImportDives,
+            onSelectDives = onSelectDives,
         )
         is TransferState.Loading -> TransferLoadingView(
             modifier = Modifier.keepScreenOn(),
             progress = transferState.progress,
         )
-        is TransferState.Error -> TransferErrorView(message = transferState.message, onRetry = onFetchDiveList)
+        is TransferState.Error -> TransferErrorView(message = transferState.message, onRetry = onStartImport)
         is TransferState.Success -> TransferSuccessView(importedDives = transferState.importedDives)
     }
 }
@@ -173,8 +173,8 @@ private fun Preview(
                 ),
                 onConnect = {},
                 onDisconnect = {},
-                onFetchDiveList = {},
-                onImportDives = {},
+                onStartImport = {},
+                onSelectDives = {},
                 onShowError = {},
             )
         }

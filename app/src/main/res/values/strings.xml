@@ -43,6 +43,7 @@
     <string name="import_status_bluetooth_not_available">Bluetooth is not available on your device.</string>
     <string name="import_status_connecting">Connecting to %1$s…</string>
     <string name="import_status_connecting_no_device_name">Connecting to device…</string>
+    <string name="import_status_no_new_dives">No new dives found.</string>
     <string name="import_status_not_connected">Not connected</string>
     <plurals name="import_status_success">
         <item quantity="one">%1$s dive was imported</item>

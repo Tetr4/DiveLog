@@ -11,6 +11,7 @@ import cloud.mike.divelog.bluetooth.precondition.PreconditionState.BLUETOOTH_NOT
 import cloud.mike.divelog.bluetooth.precondition.PreconditionState.BLUETOOTH_NOT_ENABLED
 import cloud.mike.divelog.bluetooth.precondition.PreconditionState.READY
 import cloud.mike.divelog.bluetooth.utils.aliasOrNull
+import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.data.importer.ImportConnectionState.BluetoothNotAvailable
 import cloud.mike.divelog.data.importer.ImportConnectionState.BluetoothNotEnabled
 import cloud.mike.divelog.data.importer.ImportConnectionState.Connected
@@ -20,13 +21,10 @@ import cloud.mike.divelog.data.importer.ImportConnectionState.NotConnected
 import cloud.mike.divelog.data.importer.ImportConnectionState.NotPaired
 import cloud.mike.divelog.data.importer.ostc.OstcConnection
 import cloud.mike.divelog.data.importer.shearwater.ShearwaterConnection
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 
 sealed interface ImportConnectionState {
     val deviceName: String?
@@ -45,7 +43,6 @@ class Importer(
     private val deviceProvider: DeviceProvider,
     private val preconditionService: PreconditionService,
     private val autoConnector: AutoConnector,
-    appScope: CoroutineScope,
 ) {
     val connectionState
         get() = when (preconditionService.precondition) {
@@ -72,15 +69,33 @@ class Importer(
 
     val errorFlow = autoConnector.error
 
-    val connection: ImportConnection?
-        get() = importConnection.value
+    fun connect() = autoConnector.connect()
 
-    // Import is stateful and scoped to bluetooth connection lifecycle, couple these via stateIn.
-    private val importConnection = autoConnector.connectionStateFlow
-        .map { state -> if (state == CONNECTED) createConnection() else null }
-        .stateIn(appScope, SharingStarted.Eagerly, null)
+    fun disconnect() = autoConnector.disconnect()
 
-    private fun createConnection(): ImportConnection? {
+    /**
+     * Fetches dives from dive computer.
+     *
+     * At certain steps actions are requests from caller via callbacks:
+     * - [selectDives]: Let user choose which dives to import.
+     * - [onProgress]: Show download progress (0 to 1).
+     */
+    suspend fun fetchDives(
+        selectDives: suspend (List<DiveMini>) -> List<DiveMini>,
+        onProgress: (Float) -> Unit,
+    ): List<Dive> {
+        val connection = createConnection() ?: error("Not connected")
+        connection.initialize()
+        val selected = selectDives(connection.fetchDiveList())
+        val dives = selected.mapIndexed { index, dive ->
+            onProgress(index.toFloat() / selected.size)
+            connection.fetchDiveDetails(dive)
+        }
+        connection.finish()
+        return dives
+    }
+
+    private fun createConnection(): DiveComputerConnection? {
         val bleConnection = autoConnector.connection ?: return null
         return when (deviceProvider.device?.diveComputerType) {
             DiveComputerType.OSTC -> OstcConnection(bleConnection, onDisconnect = ::disconnect)
@@ -88,8 +103,4 @@ class Importer(
             null -> null
         }
     }
-
-    fun connect() = autoConnector.connect()
-
-    fun disconnect() = autoConnector.disconnect()
 }

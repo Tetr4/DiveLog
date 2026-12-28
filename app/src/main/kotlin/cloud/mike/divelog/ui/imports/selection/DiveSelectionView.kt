@@ -40,7 +40,7 @@ import cloud.mike.divelog.ui.spacing
 @Composable
 fun DiveSelectionView(
     dives: List<DiveMini>,
-    onImportDives: (List<DiveMini>) -> Unit,
+    onConfirm: (List<DiveMini>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selected by remember(dives) { mutableStateOf(dives.toSet()) }
@@ -70,7 +70,7 @@ fun DiveSelectionView(
         Button(
             modifier = Modifier.padding(MaterialTheme.spacing.sheetPadding),
             enabled = selected.isNotEmpty(),
-            onClick = { onImportDives(selected.toList()) },
+            onClick = { onConfirm(selected.toList()) },
         ) {
             Text(pluralStringResource(R.plurals.import_button_import_selection, selected.size, selected.size))
         }
@@ -120,7 +120,7 @@ private fun PreviewSelection() {
         Surface {
             DiveSelectionView(
                 dives = DiveMini.samples,
-                onImportDives = {},
+                onConfirm = {},
             )
         }
     }

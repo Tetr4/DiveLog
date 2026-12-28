@@ -2,8 +2,8 @@ package cloud.mike.divelog.data.importer.ostc
 
 import cloud.mike.divelog.bluetooth.connector.Connection
 import cloud.mike.divelog.data.dives.Dive
+import cloud.mike.divelog.data.importer.DiveComputerConnection
 import cloud.mike.divelog.data.importer.DiveMini
-import cloud.mike.divelog.data.importer.ImportConnection
 import cloud.mike.divelog.data.importer.ostc.frames.DiveHeaderCompact
 import cloud.mike.divelog.data.importer.ostc.frames.DiveHeaderFull
 import cloud.mike.divelog.data.importer.ostc.frames.Profile
@@ -35,29 +35,24 @@ private const val UNACCOUNTED_PROFILE_SIZE_BYTES = 3
 internal class OstcConnection(
     private val connection: Connection,
     private val onDisconnect: () -> Unit,
-) : ImportConnection {
+) : DiveComputerConnection {
 
     private var credits = 0
-    private var initialized = false
 
-    override suspend fun fetchDiveList(): List<DiveMini> {
-        if (!initialized) initialize()
-        return fetchCompactHeaders().map { it.toDiveMini() }
+    override suspend fun initialize() {
+        credits = 0
+        startCommunication()
     }
 
+    override suspend fun fetchDiveList(): List<DiveMini> =
+        fetchCompactHeaders().map { it.toDiveMini() }
+
     override suspend fun fetchDiveDetails(dive: DiveMini): Dive {
-        if (!initialized) initialize()
         val header = dive.payload as DiveHeaderCompact
         return fetchDiveProfile(header).toDive(header.diveNumber)
     }
 
-    private suspend fun initialize() {
-        credits = 0
-        startCommunication()
-        initialized = true
-    }
-
-    override suspend fun cleanup() = exitCommunication()
+    override suspend fun finish() = exitCommunication()
 
     private suspend fun startCommunication() = sendCommand(
         command = 0xBB,
@@ -66,7 +61,6 @@ internal class OstcConnection(
     )
 
     private suspend fun exitCommunication() {
-        initialized = false
         connection.sendByte(0xFF) // This kills connection, so no command echo
         onDisconnect()
     }

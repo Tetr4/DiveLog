@@ -2,8 +2,8 @@ package cloud.mike.divelog.data.importer.shearwater
 
 import cloud.mike.divelog.bluetooth.connector.Connection
 import cloud.mike.divelog.data.dives.Dive
+import cloud.mike.divelog.data.importer.DiveComputerConnection
 import cloud.mike.divelog.data.importer.DiveMini
-import cloud.mike.divelog.data.importer.ImportConnection
 import cloud.mike.divelog.data.importer.shearwater.frames.DiveData
 import cloud.mike.divelog.data.importer.shearwater.frames.ManifestRecord
 import cloud.mike.divelog.data.importer.shearwater.frames.parseDiveData
@@ -23,7 +23,7 @@ private const val RECORDS_PER_MANIFEST = MANIFEST_SIZE_BYTES / ManifestRecord.SI
  */
 internal class ShearwaterConnection(
     private val connection: Connection,
-) : ImportConnection {
+) : DiveComputerConnection {
 
     override suspend fun fetchDiveList(): List<DiveMini> = connection.useSerialPort {
         fetchManifestRecords()

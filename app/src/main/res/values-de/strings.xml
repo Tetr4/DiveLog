@@ -43,6 +43,7 @@
     <string name="import_status_bluetooth_not_available">Bluetooth ist auf deinem Gerät nicht verfügbar.</string>
     <string name="import_status_connecting">Verbindung zu %1$s wird hergestellt…</string>
     <string name="import_status_connecting_no_device_name">Mit Gerät verbinden…</string>
+    <string name="import_status_no_new_dives">Keine neuen Tauchgänge gefunden.</string>
     <string name="import_status_not_connected">Nicht verbunden</string>
     <plurals name="import_status_success">
         <item quantity="one">%1$s Tauchgang wurde importiert</item>

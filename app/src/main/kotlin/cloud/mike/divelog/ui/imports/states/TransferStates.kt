@@ -25,17 +25,15 @@ import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.imports.selection.DiveSelectionView
 import cloud.mike.divelog.ui.spacing
-import java.time.LocalDateTime
-import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun TransferIdleView(
-    onFetchDiveList: () -> Unit,
+    onStartImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Button(
         modifier = modifier.padding(MaterialTheme.spacing.sheetPadding),
-        onClick = onFetchDiveList,
+        onClick = onStartImport,
     ) {
         Text(stringResource(R.string.import_button_download_dives))
     }
@@ -63,12 +61,12 @@ fun TransferLoadingView(
 @Composable
 fun TransferSelectingView(
     dives: List<DiveMini>,
-    onImportDives: (List<DiveMini>) -> Unit,
+    onSelectDives: (List<DiveMini>) -> Unit,
     modifier: Modifier = Modifier,
 ) = DiveSelectionView(
     modifier = modifier,
     dives = dives,
-    onImportDives = onImportDives,
+    onConfirm = onSelectDives,
 )
 
 @Composable
@@ -100,11 +98,11 @@ fun TransferSuccessView(
 ) {
     Text(
         modifier = modifier.padding(MaterialTheme.spacing.sheetPadding),
-        text = pluralStringResource(
-            R.plurals.import_status_success,
-            importedDives,
-            importedDives,
-        ),
+        text = if (importedDives == 0) {
+            stringResource(R.string.import_status_no_new_dives)
+        } else {
+            pluralStringResource(R.plurals.import_status_success, importedDives, importedDives)
+        },
         textAlign = TextAlign.Center,
     )
 }
@@ -115,7 +113,7 @@ fun TransferSuccessView(
 private fun PreviewIdle() {
     DiveTheme {
         Surface {
-            TransferIdleView(onFetchDiveList = {})
+            TransferIdleView(onStartImport = {})
         }
     }
 }
@@ -139,7 +137,7 @@ private fun PreviewSelecting() {
         Surface {
             TransferSelectingView(
                 dives = DiveMini.samples,
-                onImportDives = {},
+                onSelectDives = {},
             )
         }
     }
@@ -166,6 +164,17 @@ private fun PreviewSuccess() {
     DiveTheme {
         Surface {
             TransferSuccessView(importedDives = 20)
+        }
+    }
+}
+
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Composable
+private fun PreviewSuccessNoNewDives() {
+    DiveTheme {
+        Surface {
+            TransferSuccessView(importedDives = 0)
         }
     }
 }
