@@ -15,6 +15,8 @@ internal class RawDive {
     var durationSeconds: Double? = null
     var maxDepthMeters: Double? = null
     var minTemperatureKelvin: Double? = null
+    var airTemperatureKelvin: Double? = null
+    val tanks = mutableListOf<Tank>()
     val notes = mutableListOf<String>()
     var profile: DiveProfile? = null
 }
@@ -24,6 +26,7 @@ internal fun XmlPullParser.readDive() = RawDive().apply {
     forEachChild { section ->
         when (section) {
             "informationbeforedive" -> readInformationBeforeDive(this)
+            "tankdata" -> tanks += readTank()
             "samples" -> forEachChild("waypoint") { waypoints += readWaypoint() }
             "informationafterdive" -> readInformationAfterDive(this)
         }
@@ -39,6 +42,7 @@ private fun XmlPullParser.readInformationBeforeDive(dive: RawDive) = forEachChil
         "link" -> attribute("ref")?.let(dive.links::add)
         "divenumber" -> dive.number = readNumber()?.toInt() ?: 0
         "datetime" -> dive.dateTime = readText()
+        "airtemperature" -> dive.airTemperatureKelvin = readNumber()
     }
 }
 

@@ -114,6 +114,44 @@ class UddfTest {
     }
 
     @Test
+    fun adds_details_to_notes() {
+        // given
+        val xml = """
+            <uddf>
+              <gasdefinitions>
+                <mix id="air"><o2>0.21</o2></mix>
+                <mix id="ean32"><o2>0.32</o2></mix>
+              </gasdefinitions>
+              <profiledata><repetitiongroup><dive>
+                <informationbeforedive>
+                  <datetime>2020-05-02T00:00:00</datetime><airtemperature>299.15</airtemperature>
+                </informationbeforedive>
+                <tankdata>
+                  <link ref="ean32"/>
+                  <tankpressurebegin>22000000</tankpressurebegin><tankpressureend>19000000</tankpressureend>
+                </tankdata>
+                <tankdata><link ref="air"/></tankdata>
+                <informationafterdive>
+                  <diveduration>60</diveduration><notes><para>Nice</para></notes>
+                </informationafterdive>
+              </dive></repetitiongroup></profiledata>
+            </uddf>
+        """.trimIndent()
+
+        // when
+        val dives = readUddf(xml.byteInputStream(), detailedNotes = true)
+
+        // then
+        val expected = """
+            Nice
+
+            Flasche: 32% O₂, 220 → 190 bar
+            Luft: 26 °C
+        """.trimIndent()
+        assertEquals(expected, dives.single().notes)
+    }
+
+    @Test
     fun writes_dives_that_can_be_read_again() {
         // given
         val dives = listOf(fullDive, minimalDive)

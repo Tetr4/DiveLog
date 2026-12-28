@@ -18,5 +18,5 @@ val dataModule = persistenceModule + bluetoothModule + module {
     singleOf(::Importer)
     // Koin does not support constructor injection with default params
     single { BackupService(get()) }
-    single { UddfService(get()) }
+    single { UddfService(get(), detailedNotes = true) }
 }
