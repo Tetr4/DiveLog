@@ -37,6 +37,8 @@ fun BackupSheet(
         modifier = modifier,
         onStartBackup = viewModel::startBackup,
         onRestoreBackup = viewModel::restoreBackup,
+        onExportUddf = viewModel::exportUddf,
+        onImportUddf = viewModel::importUddf,
         uiState = uiState,
     )
 }
@@ -46,6 +48,8 @@ private fun BackupSheet(
     uiState: BackupState,
     onStartBackup: (Uri) -> Unit,
     onRestoreBackup: (Uri) -> Unit,
+    onExportUddf: (Uri) -> Unit,
+    onImportUddf: (Uri) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -57,6 +61,8 @@ private fun BackupSheet(
             is BackupState.Idle -> BackupIdleView(
                 onStartBackup = onStartBackup,
                 onRestoreBackup = onRestoreBackup,
+                onExportUddf = onExportUddf,
+                onImportUddf = onImportUddf,
             )
             is BackupState.InProgress -> BackupProgressView()
             is BackupState.Error -> BackupErrorView(
@@ -94,6 +100,8 @@ private fun PreviewIdle(
                 uiState = state,
                 onStartBackup = {},
                 onRestoreBackup = {},
+                onExportUddf = {},
+                onImportUddf = {},
             )
         }
     }

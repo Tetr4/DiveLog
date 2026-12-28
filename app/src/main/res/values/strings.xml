@@ -21,7 +21,7 @@
     <!-- Home -->
     <string name="home_button_add_dive">Add dive</string>
     <string name="home_button_bluetooth_import">Bluetooth import</string>
-    <string name="home_button_backup">Backup</string>
+    <string name="home_button_backup">Import &amp; export</string>
     <string name="home_button_dive_spots">Dive Spots</string>
     <string name="home_date_header_label_today">Today</string>
     <string name="home_date_header_label_yesterday">Yesterday</string>
@@ -51,10 +51,12 @@
     </plurals>
 
     <!-- Backup -->
-    <string name="backup_button_create_backup">Create Backup</string>
-    <string name="backup_button_restore_backup">Restore Backup</string>
-    <string name="backup_status_backup_created">Backup created</string>
-    <string name="backup_status_backup_restored">Backup restored</string>
+    <string name="backup_button_create_backup">Create backup</string>
+    <string name="backup_button_restore_backup">Restore backup</string>
+    <string name="backup_button_export_uddf">Export dives (UDDF)</string>
+    <string name="backup_button_import_uddf">Import dives (UDDF)</string>
+    <string name="backup_status_backup_created">Export complete</string>
+    <string name="backup_status_backup_restored">Import complete</string>
 
     <!-- Detail -->
     <string name="dive_detail_button_delete_dive">Delete dive</string>

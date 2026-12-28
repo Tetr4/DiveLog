@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,5 +67,32 @@ class DivesDaoTest {
 
         // then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `finds existing dive without start time`() = runTest {
+        // given
+        val dao = database.divesDao()
+        val date = LocalDate.of(2024, 5, 1)
+        val dive = DiveDto(
+            id = UUID.randomUUID(),
+            number = 1,
+            locationId = null,
+            startDate = date,
+            startTime = null,
+            duration = 30.minutes,
+            maxDepthMeters = null,
+            minTemperatureCelsius = null,
+            buddy = null,
+            notes = null,
+        )
+
+        dao.upsertDiveHeader(dive)
+
+        // when
+        val exists = dao.diveExists(startDate = date, startTime = null)
+
+        // then
+        assertTrue(exists)
     }
 }

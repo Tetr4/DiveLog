@@ -18,6 +18,10 @@ import java.util.UUID
 interface DivesDao {
 
     @Transaction
+    @Query("SELECT * FROM dives ORDER BY startDate, startTime, number")
+    suspend fun getDives(): List<DiveWithLocationAndProfile>
+
+    @Transaction
     @Query("SELECT * FROM dives WHERE id=:id")
     fun getDiveStream(id: UUID): Flow<DiveWithLocationAndProfile?>
 
@@ -36,8 +40,8 @@ interface DivesDao {
     )
     fun getDivesPages(query: String): PagingSource<Int, DiveWithLocationAndProfile>
 
-    @Query("SELECT EXISTS(SELECT * FROM dives WHERE startDate = :startDate AND startTime = :startTime)")
-    suspend fun diveExists(startDate: LocalDate, startTime: LocalTime): Boolean
+    @Query("SELECT EXISTS(SELECT * FROM dives WHERE startDate = :startDate AND startTime IS :startTime)")
+    suspend fun diveExists(startDate: LocalDate, startTime: LocalTime?): Boolean
 
     @Query("SELECT MAX(number) FROM dives")
     suspend fun getMaxDiveNumber(): Int?

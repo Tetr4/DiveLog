@@ -10,7 +10,9 @@ import cloud.mike.divelog.persistence.dives.DivesDao
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.util.UUID
 
 private const val PAGE_SIZE = 50
@@ -35,16 +37,15 @@ class DiveRepository(
         pager.flow.map { diveDtos -> diveDtos.map { it.toEntity() } }
     }
 
+    suspend fun getDives(): List<Dive> = divesDao.getDives().map { it.toEntity() }
     suspend fun addDive(dive: Dive) = addDives(listOf(dive))
     suspend fun addDives(dives: List<Dive>) = divesDao.upsertDives(dives.map(Dive::toDto))
     suspend fun updateDive(dive: Dive) = divesDao.upsertDive(dive.toDto())
     suspend fun deleteDive(dive: Dive) = divesDao.deleteDive(dive.toDto().dive)
 
     suspend fun getNextDiveNumber(): Int = (divesDao.getMaxDiveNumber() ?: 0) + 1
-    suspend fun containsDiveAt(timestamp: LocalDateTime): Boolean = divesDao.diveExists(
-        startDate = timestamp.toLocalDate(),
-        startTime = timestamp.toLocalTime(),
-    )
+    suspend fun containsDiveAt(startDate: LocalDate, startTime: LocalTime?) =
+        divesDao.diveExists(startDate = startDate, startTime = startTime)
 }
 
 private class FakePagingSource : PagingSource<Int, Dive>() {
@@ -82,3 +83,6 @@ private class FakePagingSource : PagingSource<Int, Dive>() {
         LoadResult.Error(e)
     }
 }
+
+suspend fun DiveRepository.containsDiveAt(timestamp: LocalDateTime) =
+    containsDiveAt(startDate = timestamp.toLocalDate(), startTime = timestamp.toLocalTime())

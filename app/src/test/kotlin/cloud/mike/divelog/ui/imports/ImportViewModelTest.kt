@@ -41,7 +41,7 @@ class ImportViewModelTest {
             }
         }
         val diveRepo: DiveRepository = mock {
-            on { containsDiveAt(any()) } doReturn false
+            on { containsDiveAt(any(), any()) } doReturn false
         }
         val viewModel = ImportViewModel(
             importer = importer,
