@@ -39,8 +39,8 @@ class HomeViewModel(
             .cachedIn(viewModelScope)
     }
 
-    val hasDiveSites = diveRepo.getDiveSitesStream()
-        .map { it.isNotEmpty() }
+    val canShowMap = diveRepo.getLocationsStream()
+        .map { locations -> locations.any { it.coordinates != null } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     fun search(query: String) {

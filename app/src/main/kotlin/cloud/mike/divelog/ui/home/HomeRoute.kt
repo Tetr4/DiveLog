@@ -20,10 +20,10 @@ fun EntryProviderScope<NavKey>.homeScreen(
     entry<HomeRoute> {
         val viewModel: HomeViewModel = koinViewModel()
         val diveItems = viewModel.dives.collectAsLazyPagingItems()
-        val hasDiveSites by viewModel.hasDiveSites.collectAsStateWithLifecycle()
+        val canShowMap by viewModel.canShowMap.collectAsStateWithLifecycle()
         HomeScreen(
             diveItems = diveItems,
-            hasDiveSites = hasDiveSites,
+            canShowMap = canShowMap,
             onShowDetail = onShowDetail,
             onShowAdd = onShowAdd,
             onShowDiveSpots = onShowDiveSpots,

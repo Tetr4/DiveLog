@@ -15,16 +15,12 @@ import java.util.UUID
 
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
-@Suppress("TooManyFunctions") // One function per query
+@Suppress("TooManyFunctions")
 interface DivesDao {
 
     @Transaction
     @Query("SELECT * FROM dives ORDER BY startDate, startTime, number")
     suspend fun getDives(): List<DiveWithLocationAndProfile>
-
-    @Transaction
-    @Query("SELECT * FROM dives WHERE id=:id")
-    fun getDiveStream(id: UUID): Flow<DiveWithLocationAndProfile?>
 
     @Transaction
     @Query(
@@ -41,16 +37,9 @@ interface DivesDao {
     )
     fun getDivesPages(query: String): PagingSource<Int, DiveWithLocationAndProfile>
 
-    /** Locations with valid coordinates, which are used by at least one dive. */
-    @Query(
-        """
-            SELECT * FROM locations
-            WHERE id IN (SELECT locationId FROM dives)
-                AND latitude BETWEEN -90 AND 90
-                AND longitude BETWEEN -180 AND 180
-        """,
-    )
-    fun getDiveSites(): Flow<List<DiveLocationDto>>
+    @Transaction
+    @Query("SELECT * FROM dives WHERE id=:id")
+    fun getDiveStream(id: UUID): Flow<DiveWithLocationAndProfile?>
 
     @Query("SELECT EXISTS(SELECT * FROM dives WHERE startDate = :startDate AND startTime IS :startTime)")
     suspend fun diveExists(startDate: LocalDate, startTime: LocalTime?): Boolean
@@ -58,25 +47,81 @@ interface DivesDao {
     @Query("SELECT MAX(number) FROM dives")
     suspend fun getMaxDiveNumber(): Int?
 
-    @Delete
-    suspend fun deleteDive(dive: DiveDto)
+    @Transaction
+    suspend fun upsertDive(data: DiveWithLocationAndProfile) = upsertDives(listOf(data))
+
+    @Transaction
+    suspend fun upsertDives(dives: List<DiveWithLocationAndProfile>) {
+        dives.forEach { dive ->
+            val location = dive.location?.let { resolveLocation(diveId = dive.dive.id, new = it) }
+            if (location != null) upsertLocation(location)
+            upsertDiveHeader(dive.dive.copy(locationId = location?.id))
+            if (dive.profile != null) upsertDiveProfile(dive.profile)
+        }
+        deleteUnusedLocations()
+    }
+
+    @Transaction
+    suspend fun deleteDive(dive: DiveDto) {
+        deleteDiveHeader(dive)
+        deleteUnusedLocations()
+    }
+
+    @Query("SELECT * FROM locations")
+    fun getLocationsStream(): Flow<List<DiveLocationDto>>
+
+    @Query(
+        """
+            SELECT name FROM locations
+            WHERE name LIKE '%' || :query || '%'
+            ORDER BY name COLLATE NOCASE
+            LIMIT 5
+        """,
+    )
+    fun getLocationSuggestionsStream(query: String): Flow<List<String>>
+
+    @Query("DELETE FROM locations WHERE id NOT IN (SELECT locationId FROM dives WHERE locationId IS NOT NULL)")
+    suspend fun deleteUnusedLocations()
+
+    @Query("SELECT * FROM locations WHERE name = :name LIMIT 1")
+    suspend fun getLocationByName(name: String): DiveLocationDto?
+
+    @Query(
+        """
+            SELECT * FROM locations
+            WHERE id = (SELECT locationId FROM dives WHERE id = :diveId)
+                AND (SELECT COUNT(*) FROM dives WHERE locationId = locations.id) = 1
+        """,
+    )
+    suspend fun getLocationOnlyUsedBy(diveId: UUID): DiveLocationDto?
+
+    @Upsert
+    suspend fun upsertLocation(location: DiveLocationDto)
 
     @Upsert
     suspend fun upsertDiveHeader(dive: DiveDto)
 
     @Upsert
-    suspend fun upsertProfile(profile: DiveProfileDto)
+    suspend fun upsertDiveProfile(profile: DiveProfileDto)
 
-    @Upsert
-    suspend fun upsertLocation(location: DiveLocationDto)
+    @Delete
+    suspend fun deleteDiveHeader(dive: DiveDto)
+}
 
-    @Transaction
-    suspend fun upsertDives(dives: List<DiveWithLocationAndProfile>) = dives.forEach { upsertDive(it) }
-
-    @Transaction
-    suspend fun upsertDive(data: DiveWithLocationAndProfile) {
-        if (data.location != null) upsertLocation(data.location)
-        upsertDiveHeader(data.dive)
-        if (data.profile != null) upsertProfile(data.profile)
-    }
+/**
+ * Locations are shared between dives. This prevents:
+ * - creating duplicates
+ * - renaming locations for other dives
+ * - losing coordinates.
+ */
+private suspend fun DivesDao.resolveLocation(diveId: UUID, new: DiveLocationDto): DiveLocationDto {
+    val sameName = getLocationByName(new.name)
+    val own = getLocationOnlyUsedBy(diveId)
+    val existing = sameName ?: own ?: new
+    return DiveLocationDto(
+        id = existing.id,
+        name = new.name,
+        latitude = existing.latitude ?: new.latitude,
+        longitude = existing.longitude ?: new.longitude,
+    )
 }

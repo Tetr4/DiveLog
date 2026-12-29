@@ -20,6 +20,9 @@ android {
         schemaDirectory("$projectDir/schemas")
     }
 
+    // Migration tests read the exported schemas as assets
+    sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
+
     testOptions {
         unitTests {
             // Required by Robolectric (https://robolectric.org/getting-started/)
@@ -47,4 +50,5 @@ dependencies {
     testImplementation("androidx.test.ext:junit-ktx:1.3.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
     testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("androidx.room3:room3-testing:$roomVersion")
 }

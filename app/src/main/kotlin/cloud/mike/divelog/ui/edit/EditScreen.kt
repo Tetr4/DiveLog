@@ -42,6 +42,7 @@ fun EditScreen(
     onShowDetail: (Dive) -> Unit,
     onFetchDiveData: () -> Unit,
     onSave: (DiveData) -> Unit,
+    onSearchLocations: (query: String) -> Unit,
 ) {
     val locale = primaryLocale
     val snackbarHostState = remember { SnackbarHostState() }
@@ -104,6 +105,8 @@ fun EditScreen(
                     .consumeWindowInsets(innerPadding),
                 contentPadding = innerPadding,
                 formState = formState ?: error("Form not initialized"),
+                locationSuggestions = uiState.locationSuggestions,
+                onSearchLocations = onSearchLocations,
             )
         }
     }
@@ -112,6 +115,8 @@ fun EditScreen(
 @Composable
 private fun ContentState(
     formState: FormState,
+    locationSuggestions: List<String>,
+    onSearchLocations: (query: String) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -128,7 +133,11 @@ private fun ContentState(
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
         DurationItem(formState)
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        LocationItem(formState)
+        LocationItem(
+            formState = formState,
+            locationSuggestions = locationSuggestions,
+            onSearchLocations = onSearchLocations,
+        )
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
         MaxDepthItem(formState)
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -149,6 +158,7 @@ private fun PreviewCreate() {
             onShowDetail = {},
             onFetchDiveData = {},
             onSave = {},
+            onSearchLocations = {},
         )
     }
 }
@@ -166,6 +176,7 @@ private fun PreviewUpdate() {
             onShowDetail = {},
             onFetchDiveData = {},
             onSave = {},
+            onSearchLocations = {},
         )
     }
 }

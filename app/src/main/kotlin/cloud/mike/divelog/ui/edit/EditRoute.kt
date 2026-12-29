@@ -31,6 +31,7 @@ fun EntryProviderScope<NavKey>.editScreen(
             onShowDetail = onShowDetail,
             onFetchDiveData = viewModel::fetchDiveData,
             onSave = viewModel::save,
+            onSearchLocations = viewModel::searchLocations,
         )
     }
 }

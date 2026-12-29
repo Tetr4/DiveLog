@@ -18,7 +18,8 @@ sealed interface DiveSitesState {
 
 class MapViewModel(diveRepo: DiveRepository) : ViewModel() {
 
-    val uiState: StateFlow<DiveSitesState> = diveRepo.getDiveSitesStream()
+    val uiState: StateFlow<DiveSitesState> = diveRepo.getLocationsStream()
+        .map { locations -> locations.filter { it.coordinates != null } }
         .map(DiveSitesState::Content)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DiveSitesState.Loading)
 }
