@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -84,20 +85,23 @@ fun EditScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        val fullPaddingModifier = Modifier
-            .consumeWindowInsets(innerPadding)
-            .padding(innerPadding)
         when (uiState.diveState) {
             is DiveState.Loading -> LoadingState(
-                modifier = fullPaddingModifier,
+                modifier = Modifier
+                    .consumeWindowInsets(innerPadding)
+                    .padding(innerPadding),
             )
             is DiveState.Error -> ErrorState(
-                modifier = fullPaddingModifier,
+                modifier = Modifier
+                    .consumeWindowInsets(innerPadding)
+                    .padding(innerPadding),
                 message = uiState.diveState.message,
                 onRetry = onFetchDiveData,
             )
             is DiveState.Create, is DiveState.Update -> ContentState(
-                modifier = Modifier.consumeWindowInsets(innerPadding),
+                modifier = Modifier
+                    .imePadding()
+                    .consumeWindowInsets(innerPadding),
                 contentPadding = innerPadding,
                 formState = formState ?: error("Form not initialized"),
             )
