@@ -22,16 +22,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import cloud.mike.divelog.App
 import cloud.mike.divelog.R
 import cloud.mike.divelog.ui.DiveTheme
 
 @Composable
 fun HomeBottomBar(
+    canShowMap: Boolean,
     onShowImport: () -> Unit,
-    onShowDiveSpots: () -> Unit,
+    onShowLocationMap: () -> Unit,
     onShowBackup: () -> Unit,
-    onShowAdd: () -> Unit,
+    onShowDiveEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BottomAppBar(
@@ -47,16 +47,16 @@ fun HomeBottomBar(
                 description = stringResource(R.string.home_button_backup),
                 onClick = onShowBackup,
             )
-            if (App.SHOW_DIVE_SPOTS) {
+            if (canShowMap) {
                 TooltipButton(
-                    description = stringResource(R.string.home_button_dive_spots),
                     icon = Icons.Filled.Map,
-                    onClick = onShowDiveSpots,
+                    description = stringResource(R.string.home_button_dive_spots),
+                    onClick = onShowLocationMap,
                 )
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onShowAdd) {
+            FloatingActionButton(onClick = onShowDiveEdit) {
                 Icon(
                     imageVector = Icons.Filled.Add,
                     contentDescription = stringResource(R.string.home_button_add_dive),
@@ -96,10 +96,11 @@ private fun TooltipButton(
 private fun Preview() {
     DiveTheme {
         HomeBottomBar(
+            canShowMap = true,
             onShowImport = {},
-            onShowDiveSpots = {},
+            onShowLocationMap = {},
             onShowBackup = {},
-            onShowAdd = {},
+            onShowDiveEdit = {},
         )
     }
 }

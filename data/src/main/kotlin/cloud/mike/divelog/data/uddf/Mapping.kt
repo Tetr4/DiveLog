@@ -36,8 +36,10 @@ internal fun RawDive.toDive(
         duration = durationSeconds?.seconds ?: error("Dive $number has no duration"),
         maxDepthMeters = maxDepthMeters?.toFloat(),
         minTemperatureCelsius = minTemperatureKelvin?.let { ((it - KELVIN_OFFSET) * 100).roundToInt() / 100f },
-        // TODO Check if we can merge this with existing ones to prevent duplicates.
-        location = site?.let { DiveLocation(id = UUID.randomUUID(), name = it.name, coordinates = it.coordinates) },
+        // Will be merged with existing locations when saved.
+        location = site?.let {
+            DiveLocation(id = UUID.randomUUID(), name = it.name, coordinates = it.coordinates)
+        },
         profile = profile,
         buddy = buddies.joinToString { it.name }.ifEmpty { null },
         notes = fullNotes(mixes, detailedNotes),

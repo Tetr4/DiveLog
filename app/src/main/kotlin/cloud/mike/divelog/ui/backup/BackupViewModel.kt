@@ -49,7 +49,7 @@ class BackupViewModel(
     fun importUddf(uri: Uri) = launchWithProgress {
         val dives = uddfService.importDives(uri)
         val newDives = dives.filter { !diveRepo.containsDiveAt(it.startDate, it.startTime) }
-        diveRepo.addDives(newDives)
+        diveRepo.importDives(newDives)
         BackupState.BackupRestored
     }
 

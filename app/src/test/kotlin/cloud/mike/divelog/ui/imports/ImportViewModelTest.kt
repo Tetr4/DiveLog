@@ -56,6 +56,6 @@ class ImportViewModelTest {
         advanceUntilIdle()
 
         // then
-        verify(diveRepo).addDives(listOf(dives[0], dives[2]))
+        verify(diveRepo).importDives(listOf(dives[0], dives[2]))
     }
 }

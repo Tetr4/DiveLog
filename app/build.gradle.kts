@@ -101,6 +101,10 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
+    // Map (https://maplibre.org/maplibre-compose/)
+    implementation("org.maplibre.compose:maplibre-compose:0.22.0")
+    implementation("org.maplibre.compose:maplibre-compose-material3:0.22.0")
+
     // Material Components for XML theme (https://github.com/material-components/material-components-android)
     implementation("com.google.android.material:material:1.14.0")
 

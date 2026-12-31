@@ -1,7 +1,6 @@
 package cloud.mike.divelog.ui.home
 
 import android.content.res.Configuration
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -21,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers
@@ -51,12 +49,13 @@ private val dragHandleVerticalPadding = 22.dp
 @Composable
 fun HomeScreen(
     diveItems: LazyPagingItems<DiveItem>,
-    onShowDetail: (Dive) -> Unit,
-    onShowAdd: () -> Unit,
+    canShowMap: Boolean,
+    onShowDiveDetail: (Dive) -> Unit,
+    onShowDiveEdit: () -> Unit,
+    onShowLocationMap: () -> Unit,
     onSearch: (query: String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
     val importSheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -68,17 +67,17 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     fun showImport() = scope.launch { importSheetState.show() }
-    fun showDiveSpots() = Toast.makeText(context, "Map not implemented", Toast.LENGTH_SHORT).show()
     fun showBackup() = scope.launch { backupSheetState.show() }
     suspend fun showError(message: ErrorMessage) = snackbarHostState.showSnackbar(message.content)
 
     Scaffold(
         bottomBar = {
             HomeBottomBar(
+                canShowMap = canShowMap,
                 onShowImport = ::showImport,
-                onShowDiveSpots = ::showDiveSpots,
+                onShowLocationMap = onShowLocationMap,
                 onShowBackup = ::showBackup,
-                onShowAdd = onShowAdd,
+                onShowDiveEdit = onShowDiveEdit,
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -88,7 +87,7 @@ fun HomeScreen(
                 .consumeWindowInsets(innerPadding)
                 .padding(innerPadding),
             diveItems = diveItems,
-            onDiveClicked = onShowDetail,
+            onDiveClicked = onShowDiveDetail,
             onQueryChanged = onSearch,
         )
     }
@@ -186,8 +185,10 @@ private fun Preview() {
     DiveTheme {
         HomeScreen(
             diveItems = MutableStateFlow(pagingData).collectAsLazyPagingItems(),
-            onShowDetail = {},
-            onShowAdd = {},
+            canShowMap = true,
+            onShowDiveDetail = {},
+            onShowDiveEdit = {},
+            onShowLocationMap = {},
             onSearch = {},
         )
     }

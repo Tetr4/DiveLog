@@ -20,7 +20,7 @@ import cloud.mike.divelog.persistence.dives.DivesDao
         DiveLocationDto::class,
         DiveProfileDto::class,
     ],
-    version = 2,
+    version = 3,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // Add buddy field
     ],

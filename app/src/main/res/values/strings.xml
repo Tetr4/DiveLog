@@ -30,6 +30,8 @@
     <string name="home_placeholder_search">Search dives</string>
     <string name="home_dive_title_empty">Dive %1$s</string>
 
+    <!-- Map -->
+
     <!-- Import -->
     <string name="import_button_download_dives">Download dives</string>
     <string name="import_button_enable_bluetooth">Enable Bluetooth</string>
@@ -60,9 +62,10 @@
 
     <!-- Detail -->
     <string name="dive_detail_button_delete_dive">Delete dive</string>
+    <string name="dive_detail_button_show_on_map">Show on map</string>
     <string name="dive_detail_dialog_deletion_title">Delete dive?</string>
     <string name="dive_detail_error_empty">Dive not found.</string>
-    <string name="dive_detail_label_location">Location</string>
+    <string name="dive_detail_label_location">Dive spot</string>
     <string name="dive_detail_label_max_depth">Max depth</string>
     <string name="dive_detail_label_buddy">Buddy</string>
     <string name="dive_detail_label_notes">Notes</string>
@@ -75,9 +78,23 @@
     <string name="edit_dive_button_add_duration">Add duration</string>
     <string name="edit_dive_placeholder_add_buddy">Add buddy</string>
     <string name="edit_dive_placeholder_add_notes">Add notes</string>
-    <string name="edit_dive_placeholder_add_location">Add location</string>
+    <string name="edit_dive_placeholder_add_location">Add dive spot</string>
     <string name="edit_dive_placeholder_add_max_depth">Add max depth</string>
     <string name="edit_dive_title_create">New Dive</string>
     <string name="edit_dive_title_update">Edit dive</string>
+
+    <!-- Location -->
+    <string name="location_button_add_pin">Add pin</string>
+    <string name="location_dialog_deletion_title">Delete dive spot? Dives not deleted.</string>
+    <string name="location_picker_button_new">New dive spot</string>
+    <string name="location_picker_label_empty">No dive spots yet.</string>
+    <string name="location_picker_placeholder_filter">Filter dive spots</string>
+    <string name="location_picker_title">Select dive spot</string>
+    <string name="location_error_name_taken">A dive spot with this name already exists.</string>
+    <string name="location_label_move_map">Move the map to place the pin</string>
+    <string name="location_label_pin">Position on the map</string>
+    <string name="location_placeholder_name">Add name</string>
+    <string name="location_title_create">New dive spot</string>
+    <string name="location_title_update">Edit dive spot</string>
 
 </resources>

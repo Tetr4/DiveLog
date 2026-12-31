@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalInspectionMode
 import cloud.mike.divelog.R
+import cloud.mike.divelog.data.dives.DiveException
 import org.koin.compose.koinInject
 import java.net.ConnectException
 import java.net.SocketException
@@ -23,8 +24,13 @@ class ErrorService(private val context: Context) {
         is SocketException, is SSLException,
         -> get(R.string.common_error_connectivity)
 
+        is DiveException -> localize()
         is CancellationException -> localize()
         else -> genericMessage()
+    }
+
+    private fun DiveException.localize(): String = when (this) {
+        is DiveException.LocationNameTakenException -> get(R.string.location_error_name_taken)
     }
 
     private fun CancellationException.localize() = cause?.localize() ?: genericMessage()

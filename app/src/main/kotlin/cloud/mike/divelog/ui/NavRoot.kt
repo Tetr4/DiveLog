@@ -5,13 +5,18 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import cloud.mike.divelog.ui.detail.DetailRoute
-import cloud.mike.divelog.ui.detail.detailScreen
-import cloud.mike.divelog.ui.edit.EditRoute
-import cloud.mike.divelog.ui.edit.editScreen
+import cloud.mike.divelog.ui.dive.detail.DiveDetailRoute
+import cloud.mike.divelog.ui.dive.detail.diveDetailScreen
+import cloud.mike.divelog.ui.dive.edit.DiveEditRoute
+import cloud.mike.divelog.ui.dive.edit.diveEditScreen
 import cloud.mike.divelog.ui.home.HomeRoute
 import cloud.mike.divelog.ui.home.homeScreen
+import cloud.mike.divelog.ui.location.edit.LocationEditRoute
+import cloud.mike.divelog.ui.location.edit.locationEditScreen
+import cloud.mike.divelog.ui.location.map.LocationMapRoute
+import cloud.mike.divelog.ui.location.map.locationMapScreen
 
 @Composable
 fun NavRoot() {
@@ -27,19 +32,30 @@ fun NavRoot() {
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
+            rememberResultEventBusNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
             homeScreen(
-                onShowDetail = { backStack.add(DetailRoute(it)) },
-                onShowAdd = { backStack.add(EditRoute()) },
+                onShowDiveDetail = { backStack.add(DiveDetailRoute(it)) },
+                onShowDiveEdit = { backStack.add(DiveEditRoute()) },
+                onShowLocationMap = { backStack.add(LocationMapRoute()) },
             )
-            detailScreen(
-                onShowEdit = { backStack.add(EditRoute(it)) },
+            diveDetailScreen(
                 onNavigateUp = ::navigateUp,
+                onShowDiveEdit = { backStack.add(DiveEditRoute(it)) },
+                onShowLocationMap = { backStack.add(LocationMapRoute(it)) },
             )
-            editScreen(
+            diveEditScreen(
                 onNavigateUp = ::navigateUp,
-                onShowDetail = { backStack.add(DetailRoute(it)) },
+                onShowDiveDetail = { backStack.add(DiveDetailRoute(it)) },
+                onShowLocationEdit = { backStack.add(LocationEditRoute(it)) },
+            )
+            locationMapScreen(
+                onNavigateUp = ::navigateUp,
+                onShowLocationEdit = { backStack.add(LocationEditRoute(it)) },
+            )
+            locationEditScreen(
+                onNavigateUp = ::navigateUp,
             )
         },
     )
