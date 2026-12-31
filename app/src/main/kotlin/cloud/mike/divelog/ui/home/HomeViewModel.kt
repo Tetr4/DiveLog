@@ -11,10 +11,8 @@ import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.data.dives.DiveRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
 /** A list item, which is either a date header or dive data. */
@@ -38,10 +36,6 @@ class HomeViewModel(
             .map { it.addDateHeaders() }
             .cachedIn(viewModelScope)
     }
-
-    val canShowMap = diveRepo.getLocationsStream()
-        .map { locations -> locations.any { it.coordinates != null } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     fun search(query: String) {
         this.query.value = query

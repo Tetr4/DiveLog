@@ -20,9 +20,10 @@ data class LocationEditRoute(private val id: String? = null) : NavKey {
 }
 
 sealed interface LocationEditResult {
-    data class Created(val location: DiveLocation) : LocationEditResult
-    data class Updated(val location: DiveLocation) : LocationEditResult
-    data class Deleted(val location: DiveLocation) : LocationEditResult
+    val location: DiveLocation
+    data class Created(override val location: DiveLocation) : LocationEditResult
+    data class Updated(override val location: DiveLocation) : LocationEditResult
+    data class Deleted(override val location: DiveLocation) : LocationEditResult
 }
 
 fun EntryProviderScope<NavKey>.locationEditScreen(

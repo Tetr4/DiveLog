@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -16,10 +18,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.dp
 import cloud.mike.divelog.R
 import cloud.mike.divelog.data.dives.DiveLocation
 import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.common.states.LoadingState
+import cloud.mike.divelog.ui.location.edit.LocationEditResult
 import cloud.mike.divelog.ui.location.map.map.LocationMap
 import java.util.UUID
 
@@ -27,11 +31,23 @@ import java.util.UUID
 fun LocationMapScreen(
     initialLocationId: UUID?,
     uiState: LocationMapState,
+    locationResult: LocationEditResult?,
     onNavigateUp: () -> Unit,
-    onShowLocationEdit: (DiveLocation) -> Unit,
+    onShowLocationEdit: (DiveLocation?) -> Unit,
 ) {
     Scaffold(
         topBar = { LocationMapAppBar(onNavigateUp = onNavigateUp) },
+        floatingActionButton = {
+            FloatingActionButton(
+                modifier = Modifier.padding(bottom = 64.dp), // Don't overlap attribution
+                onClick = { onShowLocationEdit(null) },
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = stringResource(R.string.location_title_create),
+                )
+            }
+        },
     ) { innerPadding ->
         val modifier = Modifier
             .consumeWindowInsets(innerPadding)
@@ -42,6 +58,7 @@ fun LocationMapScreen(
                 modifier = modifier,
                 initialLocationId = initialLocationId,
                 locations = uiState.locations,
+                locationResult = locationResult,
                 onShowLocationEdit = onShowLocationEdit,
             )
         }
@@ -81,6 +98,7 @@ private fun Preview(
         LocationMapScreen(
             uiState = uiState,
             initialLocationId = null,
+            locationResult = null,
             onNavigateUp = {},
             onShowLocationEdit = {},
         )

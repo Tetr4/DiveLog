@@ -1,7 +1,5 @@
 package cloud.mike.divelog.ui.home
 
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -20,10 +18,8 @@ fun EntryProviderScope<NavKey>.homeScreen(
     entry<HomeRoute> {
         val viewModel: HomeViewModel = koinViewModel()
         val diveItems = viewModel.dives.collectAsLazyPagingItems()
-        val canShowMap by viewModel.canShowMap.collectAsStateWithLifecycle()
         HomeScreen(
             diveItems = diveItems,
-            canShowMap = canShowMap,
             onShowDiveDetail = onShowDiveDetail,
             onShowDiveEdit = onShowDiveEdit,
             onShowLocationMap = onShowLocationMap,

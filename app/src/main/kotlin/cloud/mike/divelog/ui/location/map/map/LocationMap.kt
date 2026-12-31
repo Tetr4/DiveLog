@@ -3,6 +3,7 @@ package cloud.mike.divelog.ui.location.map.map
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -16,7 +17,9 @@ import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.common.DiveLocationSaver
 import cloud.mike.divelog.ui.common.map.mapBaseStyle
 import cloud.mike.divelog.ui.common.map.toPosition
+import cloud.mike.divelog.ui.location.edit.LocationEditResult
 import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.map.MaplibreMap
@@ -26,12 +29,13 @@ import org.maplibre.compose.overlay.MapOverlay
 import org.maplibre.compose.overlay.include
 import java.util.UUID
 
-private const val INITIAL_ZOOM = 12.0
+private const val INITIAL_ZOOM = 7.0
 
 @Composable
 fun LocationMap(
     initialLocationId: UUID?,
     locations: List<DiveLocation>,
+    locationResult: LocationEditResult?,
     onShowLocationEdit: (DiveLocation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -49,6 +53,15 @@ fun LocationMap(
             locations = locations,
             onLocationClick = { selectedLocation = it },
         )
+    }
+
+    // Show a dive spot that was just created or updated
+    LaunchedEffect(locationResult) {
+        if (locationResult == null || locationResult is LocationEditResult.Deleted) return@LaunchedEffect
+        val location = locationResult.location
+        val position = location.coordinates?.toPosition() ?: return@LaunchedEffect
+        selectedLocation = location
+        mapState.animateCamera(CameraUpdate(center = position, zoom = INITIAL_ZOOM))
     }
 
     MaplibreMap(
@@ -87,6 +100,7 @@ private fun Preview() {
         LocationMap(
             initialLocationId = null,
             locations = listOf(DiveLocation.sample),
+            locationResult = null,
             onShowLocationEdit = {},
         )
     }

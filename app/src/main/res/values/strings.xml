@@ -85,7 +85,7 @@
 
     <!-- Location -->
     <string name="location_button_add_pin">Add pin</string>
-    <string name="location_dialog_deletion_title">Delete dive spot? Dives not deleted.</string>
+    <string name="location_dialog_deletion_title">Delete dive spot? Dives are not deleted.</string>
     <string name="location_picker_button_new">New dive spot</string>
     <string name="location_picker_label_empty">No dive spots yet.</string>
     <string name="location_picker_placeholder_filter">Filter dive spots</string>
