@@ -13,9 +13,9 @@ import org.koin.androidx.compose.koinViewModel
 data object HomeRoute : NavKey
 
 fun EntryProviderScope<NavKey>.homeScreen(
-    onShowDetail: (Dive) -> Unit,
-    onShowAdd: () -> Unit,
-    onShowMap: () -> Unit,
+    onShowDiveDetail: (Dive) -> Unit,
+    onShowDiveEdit: () -> Unit,
+    onShowLocationMap: () -> Unit,
 ) {
     entry<HomeRoute> {
         val viewModel: HomeViewModel = koinViewModel()
@@ -24,9 +24,9 @@ fun EntryProviderScope<NavKey>.homeScreen(
         HomeScreen(
             diveItems = diveItems,
             canShowMap = canShowMap,
-            onShowDetail = onShowDetail,
-            onShowAdd = onShowAdd,
-            onShowMap = onShowMap,
+            onShowDiveDetail = onShowDiveDetail,
+            onShowDiveEdit = onShowDiveEdit,
+            onShowLocationMap = onShowLocationMap,
             onSearch = viewModel::search,
         )
     }

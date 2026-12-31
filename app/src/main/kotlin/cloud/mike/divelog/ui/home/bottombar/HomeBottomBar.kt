@@ -29,9 +29,9 @@ import cloud.mike.divelog.ui.DiveTheme
 fun HomeBottomBar(
     canShowMap: Boolean,
     onShowImport: () -> Unit,
-    onShowMap: () -> Unit,
+    onShowLocationMap: () -> Unit,
     onShowBackup: () -> Unit,
-    onShowAdd: () -> Unit,
+    onShowDiveEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BottomAppBar(
@@ -51,12 +51,12 @@ fun HomeBottomBar(
                 TooltipButton(
                     icon = Icons.Filled.Map,
                     description = stringResource(R.string.home_button_dive_spots),
-                    onClick = onShowMap,
+                    onClick = onShowLocationMap,
                 )
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onShowAdd) {
+            FloatingActionButton(onClick = onShowDiveEdit) {
                 Icon(
                     imageVector = Icons.Filled.Add,
                     contentDescription = stringResource(R.string.home_button_add_dive),
@@ -98,9 +98,9 @@ private fun Preview() {
         HomeBottomBar(
             canShowMap = true,
             onShowImport = {},
-            onShowMap = {},
+            onShowLocationMap = {},
             onShowBackup = {},
-            onShowAdd = {},
+            onShowDiveEdit = {},
         )
     }
 }

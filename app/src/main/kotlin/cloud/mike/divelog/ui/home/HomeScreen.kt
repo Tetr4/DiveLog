@@ -50,9 +50,9 @@ private val dragHandleVerticalPadding = 22.dp
 fun HomeScreen(
     diveItems: LazyPagingItems<DiveItem>,
     canShowMap: Boolean,
-    onShowDetail: (Dive) -> Unit,
-    onShowAdd: () -> Unit,
-    onShowMap: () -> Unit,
+    onShowDiveDetail: (Dive) -> Unit,
+    onShowDiveEdit: () -> Unit,
+    onShowLocationMap: () -> Unit,
     onSearch: (query: String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -75,9 +75,9 @@ fun HomeScreen(
             HomeBottomBar(
                 canShowMap = canShowMap,
                 onShowImport = ::showImport,
-                onShowMap = onShowMap,
+                onShowLocationMap = onShowLocationMap,
                 onShowBackup = ::showBackup,
-                onShowAdd = onShowAdd,
+                onShowDiveEdit = onShowDiveEdit,
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -87,7 +87,7 @@ fun HomeScreen(
                 .consumeWindowInsets(innerPadding)
                 .padding(innerPadding),
             diveItems = diveItems,
-            onDiveClicked = onShowDetail,
+            onDiveClicked = onShowDiveDetail,
             onQueryChanged = onSearch,
         )
     }
@@ -186,9 +186,9 @@ private fun Preview() {
         HomeScreen(
             diveItems = MutableStateFlow(pagingData).collectAsLazyPagingItems(),
             canShowMap = true,
-            onShowDetail = {},
-            onShowAdd = {},
-            onShowMap = {},
+            onShowDiveDetail = {},
+            onShowDiveEdit = {},
+            onShowLocationMap = {},
             onSearch = {},
         )
     }
