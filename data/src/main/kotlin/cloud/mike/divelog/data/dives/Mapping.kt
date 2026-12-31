@@ -49,7 +49,7 @@ internal fun Dive.toDto() = DiveWithLocationAndProfile(
     profile = profile?.toDto(diveId = id),
 )
 
-private fun DiveLocation.toDto() = DiveLocationDto(
+internal fun DiveLocation.toDto() = DiveLocationDto(
     id = id,
     name = name,
     latitude = coordinates?.latitude,

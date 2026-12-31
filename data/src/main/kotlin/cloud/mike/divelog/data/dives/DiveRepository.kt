@@ -14,11 +14,13 @@ import java.util.UUID
 
 private const val PAGE_SIZE = 50
 
+@Suppress("TooManyFunctions")
 class DiveRepository(
     private val divesDao: DivesDao,
 ) {
 
     fun getDiveStream(id: UUID): Flow<Dive?> = divesDao.getDiveStream(id).map { it?.toEntity() }
+
     fun getDivesPages(query: String): Flow<PagingData<Dive>> {
         val pager = Pager(
             config = PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false),
@@ -28,18 +30,33 @@ class DiveRepository(
     }
 
     suspend fun getDives(): List<Dive> = divesDao.getDives().map { it.toEntity() }
-    suspend fun addDive(dive: Dive) = addDives(listOf(dive))
-    suspend fun addDives(dives: List<Dive>) = divesDao.upsertDives(dives.map(Dive::toDto))
-    suspend fun updateDive(dive: Dive) = divesDao.upsertDive(dive.toDto())
+
+    suspend fun saveDive(dive: Dive) = divesDao.upsertDive(dive.toDto())
+
+    /** Merges dives' locations with existing ones. */
+    suspend fun importDives(dives: List<Dive>) = divesDao.importDives(dives.map(Dive::toDto))
+
     suspend fun deleteDive(dive: Dive) = divesDao.deleteDive(dive.toDto().dive)
+
     suspend fun getNextDiveNumber(): Int = (divesDao.getMaxDiveNumber() ?: 0) + 1
+
     suspend fun containsDiveAt(startDate: LocalDate, startTime: LocalTime?) = divesDao.diveExists(startDate, startTime)
 
     fun getLocationsStream(): Flow<List<DiveLocation>> = divesDao.getLocationsStream()
         .map { location -> location.map { it.toEntity() } }
 
-    fun getLocationSuggestionsStream(query: String): Flow<List<String>> = divesDao.getLocationSuggestionsStream(query)
+    suspend fun getLocation(id: UUID): DiveLocation = divesDao.getLocation(id).toEntity()
+
+    suspend fun saveLocation(location: DiveLocation) {
+        val sameName = divesDao.getLocationByName(location.name)
+        if (sameName != null && sameName.id != location.id) throw DiveException.LocationNameTakenException()
+        divesDao.upsertLocation(location.toDto())
+    }
+
+    suspend fun deleteLocation(location: DiveLocation) = divesDao.deleteLocation(location.toDto())
 }
 
-suspend fun DiveRepository.containsDiveAt(timestamp: LocalDateTime) =
-    containsDiveAt(startDate = timestamp.toLocalDate(), startTime = timestamp.toLocalTime())
+suspend fun DiveRepository.containsDiveAt(timestamp: LocalDateTime) = containsDiveAt(
+    startDate = timestamp.toLocalDate(),
+    startTime = timestamp.toLocalTime(),
+)

@@ -27,6 +27,7 @@ import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.localization.formatDiveNumber
 import cloud.mike.divelog.ui.DiveTheme
+import cloud.mike.divelog.ui.common.topbar.DeletionDialog
 import cloud.mike.divelog.ui.detail.DeleteState
 
 @Composable
@@ -76,6 +77,7 @@ fun DetailAppBar(
 
     if (showDeletionDialog) {
         DeletionDialog(
+            message = stringResource(R.string.dive_detail_dialog_deletion_title),
             onDismiss = { showDeletionDialog = false },
             onConfirm = {
                 showDeletionDialog = false

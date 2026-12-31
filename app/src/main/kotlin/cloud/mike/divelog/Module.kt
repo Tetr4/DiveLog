@@ -7,6 +7,7 @@ import cloud.mike.divelog.ui.detail.DetailViewModel
 import cloud.mike.divelog.ui.edit.EditViewModel
 import cloud.mike.divelog.ui.home.HomeViewModel
 import cloud.mike.divelog.ui.imports.ImportViewModel
+import cloud.mike.divelog.ui.location.LocationViewModel
 import cloud.mike.divelog.ui.map.MapViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -20,4 +21,5 @@ val appModule = dataModule + module {
     viewModelOf(::EditViewModel)
     viewModelOf(::BackupViewModel)
     viewModelOf(::MapViewModel)
+    viewModelOf(::LocationViewModel)
 }

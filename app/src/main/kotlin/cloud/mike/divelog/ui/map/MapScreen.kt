@@ -21,11 +21,14 @@ import cloud.mike.divelog.data.dives.DiveLocation
 import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.common.states.LoadingState
 import cloud.mike.divelog.ui.map.map.DiveSiteMap
+import java.util.UUID
 
 @Composable
 fun MapScreen(
+    initialLocationId: UUID?,
     uiState: DiveSitesState,
     onNavigateUp: () -> Unit,
+    onEditLocation: (DiveLocation) -> Unit,
 ) {
     Scaffold(
         topBar = { MapAppBar(onNavigateUp = onNavigateUp) },
@@ -37,7 +40,9 @@ fun MapScreen(
             is DiveSitesState.Loading -> LoadingState(modifier)
             is DiveSitesState.Content -> DiveSiteMap(
                 modifier = modifier,
-                sites = uiState.sites,
+                initialLocationId = initialLocationId,
+                locations = uiState.locations,
+                onEditLocation = onEditLocation,
             )
         }
     }
@@ -75,7 +80,9 @@ private fun Preview(
     DiveTheme {
         MapScreen(
             uiState = uiState,
+            initialLocationId = null,
             onNavigateUp = {},
+            onEditLocation = {},
         )
     }
 }

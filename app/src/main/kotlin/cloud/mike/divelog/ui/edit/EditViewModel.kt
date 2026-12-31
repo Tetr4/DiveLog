@@ -9,13 +9,10 @@ import cloud.mike.divelog.data.dives.DiveRepository
 import cloud.mike.divelog.data.logging.logError
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.localization.errors.ErrorService
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,7 +26,7 @@ data class DiveData(
     val startDate: LocalDate,
     val startTime: LocalTime?,
     val duration: Duration,
-    val location: String?,
+    val location: DiveLocation?,
     val buddy: String?,
     val notes: String?,
     val maxDepthMeters: Float?,
@@ -56,10 +53,9 @@ sealed interface SaveState {
 data class EditState(
     val diveState: DiveState = DiveState.Loading,
     val saveState: SaveState = SaveState.Idle,
-    val locationSuggestions: List<String> = emptyList(),
+    val allLocations: List<DiveLocation> = emptyList(),
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class EditViewModel(
     private val route: EditRoute,
     private val diveRepo: DiveRepository,
@@ -68,15 +64,10 @@ class EditViewModel(
 
     private val diveState = MutableStateFlow<DiveState>(DiveState.Loading)
     private val saveState = MutableStateFlow<SaveState>(SaveState.Idle)
-    private val locationQuery = MutableStateFlow("")
-    private val locationSuggestions = locationQuery.flatMapLatest { query ->
-        if (query.isBlank()) flowOf(emptyList()) else diveRepo.getLocationSuggestionsStream(query)
-    }
-
     val uiState = combine(
         diveState,
         saveState,
-        locationSuggestions,
+        diveRepo.getLocationsStream(),
         ::EditState,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EditState())
 
@@ -102,10 +93,6 @@ class EditViewModel(
                 diveState.update { DiveState.Error(errorService.createMessage(e)) }
             }
         }
-    }
-
-    fun searchLocations(query: String) {
-        locationQuery.value = query
     }
 
     fun save(data: DiveData) {
@@ -137,14 +124,14 @@ class EditViewModel(
             startTime = data.startTime,
             duration = data.duration,
             number = data.number,
-            location = data.location?.let(DiveLocation::fromName),
+            location = data.location,
             maxDepthMeters = data.maxDepthMeters,
             minTemperatureCelsius = null,
             profile = null,
             buddy = data.buddy,
             notes = data.notes,
         )
-        diveRepo.addDive(new)
+        diveRepo.saveDive(new)
         return new
     }
 
@@ -154,15 +141,11 @@ class EditViewModel(
             startDate = data.startDate,
             startTime = data.startTime,
             duration = data.duration,
-            location = data.location?.let(DiveLocation::fromName),
+            location = data.location,
             maxDepthMeters = data.maxDepthMeters,
             buddy = data.buddy,
             notes = data.notes,
         )
-        diveRepo.updateDive(new)
+        diveRepo.saveDive(new)
     }
 }
-
-/** Locations are merged with existing ones by name, so ID here can be random. */
-private fun DiveLocation.Companion.fromName(name: String) =
-    DiveLocation(id = UUID.randomUUID(), name = name, coordinates = null)

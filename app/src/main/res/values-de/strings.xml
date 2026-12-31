@@ -3,7 +3,7 @@
 
     <!-- Common -->
     <string name="common_button_cancel">Abbrechen</string>
-    <string name="common_button_clear">Löschen</string>
+    <string name="common_button_clear">Entfernen</string>
     <string name="common_button_edit">Bearbeiten</string>
     <string name="common_button_delete">Löschen</string>
     <string name="common_button_navigate_up">Zurück</string>
@@ -62,9 +62,10 @@
 
     <!-- Detail -->
     <string name="dive_detail_button_delete_dive">Tauchgang löschen</string>
+    <string name="dive_detail_button_show_on_map">Auf Karte anzeigen</string>
     <string name="dive_detail_dialog_deletion_title">Tauchgang löschen?</string>
     <string name="dive_detail_error_empty">Tauchgang nicht gefunden.</string>
-    <string name="dive_detail_label_location">Ort</string>
+    <string name="dive_detail_label_location">Tauchplatz</string>
     <string name="dive_detail_label_max_depth">Maximale Tiefe</string>
     <string name="dive_detail_label_buddy">Buddy</string>
     <string name="dive_detail_label_notes">Notizen</string>
@@ -77,9 +78,23 @@
     <string name="edit_dive_button_add_duration">Dauer hinzufügen</string>
     <string name="edit_dive_placeholder_add_buddy">Buddy hinzufügen</string>
     <string name="edit_dive_placeholder_add_notes">Notizen hinzufügen</string>
-    <string name="edit_dive_placeholder_add_location">Ort hinzufügen</string>
+    <string name="edit_dive_placeholder_add_location">Tauchplatz hinzufügen</string>
     <string name="edit_dive_placeholder_add_max_depth">Maximale Tiefe hinzufügen</string>
     <string name="edit_dive_title_create">Neuer Tauchgang</string>
     <string name="edit_dive_title_update">Tauchgang bearbeiten</string>
+
+    <!-- Location -->
+    <string name="location_button_add_pin">Pin hinzufügen</string>
+    <string name="location_dialog_deletion_title">Tauchplatz löschen? Tauchgänge werden nicht gelöscht.</string>
+    <string name="location_picker_button_new">Neuer Tauchplatz</string>
+    <string name="location_picker_label_empty">Noch keine Tauchplätze.</string>
+    <string name="location_picker_placeholder_filter">Tauchplätze filtern</string>
+    <string name="location_picker_title">Tauchplatz auswählen</string>
+    <string name="location_error_name_taken">Ein Tauchplatz mit diesem Namen existiert bereits.</string>
+    <string name="location_label_move_map">Karte verschieben, um die Markierung zu setzen</string>
+    <string name="location_label_pin">Position auf der Karte</string>
+    <string name="location_placeholder_name">Name hinzufügen</string>
+    <string name="location_title_create">Neuer Tauchplatz</string>
+    <string name="location_title_update">Tauchplatz bearbeiten</string>
 
 </resources>

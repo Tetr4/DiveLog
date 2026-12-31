@@ -2,10 +2,11 @@ package cloud.mike.divelog.persistence.dives
 
 import androidx.annotation.FloatRange
 import androidx.room3.Entity
+import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import java.util.UUID
 
-@Entity(tableName = "locations")
+@Entity(tableName = "locations", indices = [Index(value = ["name"], unique = true)])
 data class DiveLocationDto(
     @PrimaryKey val id: UUID,
     val name: String,

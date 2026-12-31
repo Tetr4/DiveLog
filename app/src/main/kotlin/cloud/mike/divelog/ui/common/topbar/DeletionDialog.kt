@@ -1,4 +1,4 @@
-package cloud.mike.divelog.ui.detail.topbar
+package cloud.mike.divelog.ui.common.topbar
 
 import android.content.res.Configuration
 import androidx.compose.material3.AlertDialog
@@ -12,11 +12,12 @@ import cloud.mike.divelog.ui.DiveTheme
 
 @Composable
 fun DeletionDialog(
+    message: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     AlertDialog(
-        text = { Text(stringResource(R.string.dive_detail_dialog_deletion_title)) },
+        text = { Text(message) },
         onDismissRequest = { onDismiss() },
         dismissButton = {
             TextButton(onClick = { onDismiss() }) {
@@ -37,6 +38,7 @@ fun DeletionDialog(
 private fun Preview() {
     DiveTheme {
         DeletionDialog(
+            message = "Delete dive?",
             onDismiss = {},
             onConfirm = {},
         )

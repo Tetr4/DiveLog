@@ -1,15 +1,10 @@
 package cloud.mike.divelog.ui.edit
 
 import android.content.res.Configuration
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -18,31 +13,27 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import cloud.mike.divelog.data.dives.Dive
+import cloud.mike.divelog.data.dives.DiveLocation
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.localization.primaryLocale
 import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.common.states.ErrorState
 import cloud.mike.divelog.ui.common.states.LoadingState
-import cloud.mike.divelog.ui.edit.items.BuddyItem
-import cloud.mike.divelog.ui.edit.items.DurationItem
-import cloud.mike.divelog.ui.edit.items.LocationItem
-import cloud.mike.divelog.ui.edit.items.MaxDepthItem
-import cloud.mike.divelog.ui.edit.items.NotesItem
-import cloud.mike.divelog.ui.edit.items.NumberItem
-import cloud.mike.divelog.ui.edit.items.StartDateItem
-import cloud.mike.divelog.ui.edit.items.StartTimeItem
+import cloud.mike.divelog.ui.edit.states.ContentState
 import cloud.mike.divelog.ui.edit.topbar.EditDiveAppBar
+import cloud.mike.divelog.ui.location.LocationResult
 
 @Composable
 fun EditScreen(
     uiState: EditState,
-    onClose: () -> Unit,
-    onShowDetail: (Dive) -> Unit,
     onFetchDiveData: () -> Unit,
+    locationResult: LocationResult?,
+    onCreateLocation: () -> Unit,
+    onEditLocation: (DiveLocation) -> Unit,
+    onShowDetail: (Dive) -> Unit,
+    onClose: () -> Unit,
     onSave: (DiveData) -> Unit,
-    onSearchLocations: (query: String) -> Unit,
 ) {
     val locale = primaryLocale
     val snackbarHostState = remember { SnackbarHostState() }
@@ -59,6 +50,10 @@ fun EditScreen(
     fun onSaveClicked() {
         check(formState?.canBeSaved == true) // Form must be loaded and fields filled
         onSave(formState.toDiveData(locale))
+    }
+
+    LaunchedEffect(locationResult) {
+        if (locationResult != null) formState?.applyLocationResult(locationResult)
     }
 
     LaunchedEffect(uiState.saveState) {
@@ -86,64 +81,56 @@ fun EditScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        when (uiState.diveState) {
-            is DiveState.Loading -> LoadingState(
-                modifier = Modifier
-                    .consumeWindowInsets(innerPadding)
-                    .padding(innerPadding),
-            )
-            is DiveState.Error -> ErrorState(
-                modifier = Modifier
-                    .consumeWindowInsets(innerPadding)
-                    .padding(innerPadding),
-                message = uiState.diveState.message,
-                onRetry = onFetchDiveData,
-            )
-            is DiveState.Create, is DiveState.Update -> ContentState(
-                modifier = Modifier
-                    .imePadding()
-                    .consumeWindowInsets(innerPadding),
-                contentPadding = innerPadding,
-                formState = formState ?: error("Form not initialized"),
-                locationSuggestions = uiState.locationSuggestions,
-                onSearchLocations = onSearchLocations,
-            )
-        }
+        Content(
+            uiState = uiState,
+            formState = formState,
+            innerPadding = innerPadding,
+            onFetchDiveData = onFetchDiveData,
+            onCreateLocation = onCreateLocation,
+            onEditLocation = onEditLocation,
+        )
     }
 }
 
 @Composable
-private fun ContentState(
-    formState: FormState,
-    locationSuggestions: List<String>,
-    onSearchLocations: (query: String) -> Unit,
-    contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
+private fun Content(
+    uiState: EditState,
+    formState: FormState?,
+    innerPadding: PaddingValues,
+    onFetchDiveData: () -> Unit,
+    onCreateLocation: () -> Unit,
+    onEditLocation: (DiveLocation) -> Unit,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(contentPadding),
-    ) {
-        NumberItem(formState)
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        StartDateItem(formState)
-        StartTimeItem(formState)
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        DurationItem(formState)
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        LocationItem(
-            formState = formState,
-            locationSuggestions = locationSuggestions,
-            onSearchLocations = onSearchLocations,
+    val fullPaddingModifier = Modifier
+        .consumeWindowInsets(innerPadding)
+        .padding(innerPadding)
+    when (uiState.diveState) {
+        is DiveState.Loading -> LoadingState(
+            modifier = fullPaddingModifier,
         )
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        MaxDepthItem(formState)
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        BuddyItem(formState)
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-        NotesItem(formState)
+        is DiveState.Error -> ErrorState(
+            modifier = fullPaddingModifier,
+            message = uiState.diveState.message,
+            onRetry = onFetchDiveData,
+        )
+        is DiveState.Create, is DiveState.Update -> ContentState(
+            modifier = Modifier
+                .imePadding()
+                .consumeWindowInsets(innerPadding),
+            contentPadding = innerPadding,
+            formState = formState ?: error("Form not initialized"),
+            locations = uiState.allLocations,
+            onCreateLocation = onCreateLocation,
+            onEditLocation = onEditLocation,
+        )
+    }
+}
+
+private fun FormState.applyLocationResult(result: LocationResult) {
+    when (result) {
+        is LocationResult.Created -> location = result.location
+        is LocationResult.Updated -> if (location?.id == result.location.id) location = result.location
+        is LocationResult.Deleted -> if (location?.id == result.location.id) location = null
     }
 }
 
@@ -158,7 +145,9 @@ private fun PreviewCreate() {
             onShowDetail = {},
             onFetchDiveData = {},
             onSave = {},
-            onSearchLocations = {},
+            locationResult = null,
+            onCreateLocation = {},
+            onEditLocation = {},
         )
     }
 }
@@ -176,7 +165,9 @@ private fun PreviewUpdate() {
             onShowDetail = {},
             onFetchDiveData = {},
             onSave = {},
-            onSearchLocations = {},
+            locationResult = null,
+            onCreateLocation = {},
+            onEditLocation = {},
         )
     }
 }

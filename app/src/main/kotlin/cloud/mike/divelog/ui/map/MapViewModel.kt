@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.stateIn
 @Immutable
 sealed interface DiveSitesState {
     data object Loading : DiveSitesState
-    data class Content(val sites: List<DiveLocation>) : DiveSitesState
+    data class Content(val locations: List<DiveLocation>) : DiveSitesState
 }
 
 class MapViewModel(diveRepo: DiveRepository) : ViewModel() {

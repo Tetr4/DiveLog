@@ -10,9 +10,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import cloud.mike.divelog.data.dives.Dive
+import cloud.mike.divelog.data.dives.DiveLocation
 import cloud.mike.divelog.localization.format
 import cloud.mike.divelog.localization.toIntegerOrNull
 import cloud.mike.divelog.localization.toNumberOrNull
+import cloud.mike.divelog.ui.common.DiveLocationSaver
 import cloud.mike.divelog.ui.common.DurationSaver
 import cloud.mike.divelog.ui.common.LocalDateSaver
 import cloud.mike.divelog.ui.common.LocalTimeSaver
@@ -29,7 +31,7 @@ class FormState(
     startDate: MutableState<LocalDate?>,
     startTime: MutableState<LocalTime?>,
     duration: MutableState<Duration?>,
-    val location: TextFieldState,
+    location: MutableState<DiveLocation?>,
     val maxDepthMeters: TextFieldState,
     val buddy: TextFieldState,
     val notes: TextFieldState,
@@ -37,6 +39,7 @@ class FormState(
     var startDate by startDate
     var startTime by startTime
     var duration by duration
+    var location by location
 
     val canBeSaved
         get() = startDate != null && duration != null && number.text.isNotEmpty()
@@ -59,7 +62,9 @@ fun rememberFormState(
     duration = rememberSaveable(stateSaver = DurationSaver) {
         mutableStateOf(dive?.duration ?: defaultDuration)
     },
-    location = rememberTextFieldState(dive?.location?.name.orEmpty()),
+    location = rememberSaveable(stateSaver = DiveLocationSaver) {
+        mutableStateOf(dive?.location)
+    },
     maxDepthMeters = rememberTextFieldState(dive?.maxDepthMeters?.format().orEmpty()),
     buddy = rememberTextFieldState(dive?.buddy.orEmpty()),
     notes = rememberTextFieldState(dive?.notes.orEmpty()),
@@ -71,7 +76,7 @@ fun FormState.toDiveData(locale: Locale) = DiveData(
     startDate = startDate ?: error("Start date is required"),
     startTime = startTime,
     duration = duration ?: error("Duration is required"),
-    location = location.trimmedOrNull(),
+    location = location,
     maxDepthMeters = maxDepthMeters.trimmedOrNull()?.toNumberOrNull(locale)?.toFloat(),
     buddy = buddy.trimmedOrNull(),
     notes = notes.trimmedOrNull(),

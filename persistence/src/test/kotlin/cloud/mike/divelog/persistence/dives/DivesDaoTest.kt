@@ -61,6 +61,8 @@ class DivesDaoTest {
             profile = null,
         )
 
+        dao.upsertLocation(expected.location!!)
+
         // when
         dao.upsertDive(expected)
         val actual = dao.getDiveStream(expected.dive.id).first()
@@ -97,53 +99,85 @@ class DivesDaoTest {
     }
 
     @Test
-    fun `dives share locations with the same name`() = runTest {
+    fun `imported dives share the location with the same name`() = runTest {
         // given
         val dao = database.divesDao()
         val location1 = location(name = "Blue Hole", latitude = null, longitude = null)
         val location2 = location(name = "Blue Hole", latitude = 28.57, longitude = 34.53)
-        val dives = listOf(diveAt(location1), diveAt(location2))
 
         // when
-        dao.upsertDives(dives)
+        dao.importDives(listOf(diveAt(location1), diveAt(location2)))
         val locations = dao.getLocationsStream().first()
 
         // then
-        assertEquals(1, locations.size)
+        assertEquals(listOf(location1.copy(latitude = 28.57, longitude = 34.53)), locations)
     }
 
     @Test
-    fun `location is deleted when no dive uses it anymore`() = runTest {
+    fun `location stays when its dive is deleted`() = runTest {
         // given
         val dao = database.divesDao()
-        val dive1 = diveAt(location(name = "Blue Hole"))
-        val dive2 = diveAt(location(name = "Canyon"))
-        dao.upsertDives(listOf(dive1, dive2))
+        val location = location(name = "Blue Hole")
+        val dive = diveAt(location)
+        dao.upsertLocation(location)
+        dao.upsertDive(dive)
 
         // when
-        dao.upsertDive(dive1.copy(location = location(name = "Canyon")))
+        dao.deleteDive(dive.dive)
         val locations = dao.getLocationsStream().first()
 
         // then
-        assertEquals(1, locations.size)
-        assertEquals("Canyon", locations.first().name)
+        assertEquals(listOf(location), locations)
     }
 
     @Test
-    fun `renaming does not affect other dive's locations`() = runTest {
+    fun `location changes apply to all its dives`() = runTest {
         // given
         val dao = database.divesDao()
-        val dive1 = diveAt(location(name = "Canyon"))
-        val dive2 = diveAt(location(name = "Canyon"))
-        dao.upsertDives(listOf(dive1, dive2))
+        val location = location(name = "Blue Hol")
+        dao.upsertLocation(location)
+        dao.upsertDive(diveAt(location))
+        dao.upsertDive(diveAt(location))
+        val changed = location.copy(name = "Blue Hole", latitude = 28.57, longitude = 34.53)
 
         // when
-        dao.upsertDive(dive1.copy(location = location(name = "Blue Hole")))
-        val locations = dao.getDives().map { it.location?.name }.toSet()
+        dao.upsertLocation(changed)
+        val locations = dao.getDives().map { it.location }
 
         // then
-        assertEquals(2, locations.size)
-        assertEquals(setOf("Blue Hole", "Canyon"), locations)
+        assertEquals(listOf(changed, changed), locations)
+    }
+
+    @Test
+    fun `dive is kept without location when its location is deleted`() = runTest {
+        // given
+        val dao = database.divesDao()
+        val location = location(name = "Blue Hole")
+        val dive = diveAt(location)
+        dao.upsertLocation(location)
+        dao.upsertDive(dive)
+
+        // when
+        dao.deleteLocation(location)
+        val actual = dao.getDives().single()
+
+        // then
+        assertEquals(dive.copy(dive = dive.dive.copy(locationId = null), location = null), actual)
+    }
+
+    @Test
+    fun `location names are unique`() = runTest {
+        // given
+        val dao = database.divesDao()
+        val canyon = location(name = "Canyon")
+        dao.upsertLocation(location(name = "Blue Hole"))
+        dao.upsertLocation(canyon)
+
+        // when
+        val result = runCatching { dao.upsertLocation(canyon.copy(name = "Blue Hole")) }
+
+        // then
+        assertTrue(result.isFailure)
     }
 }
 

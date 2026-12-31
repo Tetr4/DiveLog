@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import cloud.mike.divelog.data.dives.Dive
+import cloud.mike.divelog.data.dives.DiveLocation
 import cloud.mike.divelog.localization.errors.ErrorMessage
 import cloud.mike.divelog.ui.DiveTheme
 import cloud.mike.divelog.ui.common.states.ErrorState
@@ -41,6 +42,7 @@ fun DetailScreen(
     uiState: DetailState,
     onNavigateUp: () -> Unit,
     onShowEdit: (Dive) -> Unit,
+    onShowOnMap: (DiveLocation) -> Unit,
     onFetchDive: () -> Unit,
     onDeleteDive: () -> Unit,
     onDismissDeleteError: () -> Unit,
@@ -84,6 +86,7 @@ fun DetailScreen(
                 modifier = Modifier.consumeWindowInsets(innerPadding),
                 contentPadding = innerPadding,
                 dive = uiState.diveState.dive,
+                onShowOnMap = onShowOnMap,
             )
         }
     }
@@ -92,6 +95,7 @@ fun DetailScreen(
 @Composable
 private fun ContentState(
     dive: Dive,
+    onShowOnMap: (DiveLocation) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -110,7 +114,10 @@ private fun ContentState(
             duration = dive.duration,
         )
         dive.location?.let {
-            LocationItem(it)
+            LocationItem(
+                location = it,
+                onShowOnMap = { onShowOnMap(it) },
+            )
         }
         dive.profile?.let {
             ProfileItem(
@@ -155,6 +162,7 @@ private fun Preview(
             ),
             onNavigateUp = {},
             onShowEdit = {},
+            onShowOnMap = {},
             onFetchDive = {},
             onDeleteDive = {},
             onDismissDeleteError = {},

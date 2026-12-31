@@ -7,7 +7,7 @@ naming:
 complexity:
   LongParameterList:
     # Composables often have lots of args (with defaults)
-    allowedFunctionParameters: 7
+    allowedFunctionParameters: 8
     ignoreDefaultParameters: true
 
 exceptions:

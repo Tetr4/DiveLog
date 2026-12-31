@@ -4,12 +4,8 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -21,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import cloud.mike.divelog.R
 import cloud.mike.divelog.data.dives.Dive
 import cloud.mike.divelog.ui.DiveTheme
+import cloud.mike.divelog.ui.common.topbar.CloseButton
 import cloud.mike.divelog.ui.edit.DiveState
 import cloud.mike.divelog.ui.spacing
 
@@ -57,16 +54,6 @@ private fun Title(diveState: DiveState) {
         is DiveState.Create -> Text(stringResource(R.string.edit_dive_title_create))
         is DiveState.Update -> Text(stringResource(R.string.edit_dive_title_update))
         is DiveState.Loading, is DiveState.Error -> Unit
-    }
-}
-
-@Composable
-private fun CloseButton(onClick: () -> Unit) {
-    IconButton(onClick) {
-        Icon(
-            imageVector = Icons.Filled.Close,
-            contentDescription = stringResource(R.string.common_button_cancel),
-        )
     }
 }
 

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "669c43dd5741b26a0b15d69f7118161d",
+    "identityHash": "df98e5bebc1bbf1cfd8699963790e617",
     "entities": [
       {
         "tableName": "dives",
@@ -126,7 +126,18 @@
           "columnNames": [
             "id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "index_locations_name",
+            "unique": true,
+            "columnNames": [
+              "name"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_locations_name` ON `${TABLE_NAME}` (`name`)"
+          }
+        ]
       },
       {
         "tableName": "profiles",
@@ -191,7 +202,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '669c43dd5741b26a0b15d69f7118161d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'df98e5bebc1bbf1cfd8699963790e617')"
     ]
   }
 }

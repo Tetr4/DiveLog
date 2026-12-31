@@ -52,7 +52,7 @@ fun HomeScreen(
     canShowMap: Boolean,
     onShowDetail: (Dive) -> Unit,
     onShowAdd: () -> Unit,
-    onShowDiveSpots: () -> Unit,
+    onShowMap: () -> Unit,
     onSearch: (query: String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -75,7 +75,7 @@ fun HomeScreen(
             HomeBottomBar(
                 canShowMap = canShowMap,
                 onShowImport = ::showImport,
-                onShowMap = onShowDiveSpots,
+                onShowMap = onShowMap,
                 onShowBackup = ::showBackup,
                 onShowAdd = onShowAdd,
             )
@@ -188,7 +188,7 @@ private fun Preview() {
             canShowMap = true,
             onShowDetail = {},
             onShowAdd = {},
-            onShowDiveSpots = {},
+            onShowMap = {},
             onSearch = {},
         )
     }

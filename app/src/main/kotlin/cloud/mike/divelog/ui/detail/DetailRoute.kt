@@ -5,6 +5,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import cloud.mike.divelog.data.dives.Dive
+import cloud.mike.divelog.data.dives.DiveLocation
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -20,6 +21,7 @@ data class DetailRoute(private val id: String) : NavKey {
 fun EntryProviderScope<NavKey>.detailScreen(
     onNavigateUp: () -> Unit,
     onShowEdit: (Dive) -> Unit,
+    onShowOnMap: (DiveLocation) -> Unit,
 ) {
     entry<DetailRoute> { route ->
         val viewModel: DetailViewModel = koinViewModel { parametersOf(route) }
@@ -28,6 +30,7 @@ fun EntryProviderScope<NavKey>.detailScreen(
             uiState = uiState,
             onNavigateUp = onNavigateUp,
             onShowEdit = onShowEdit,
+            onShowOnMap = onShowOnMap,
             onFetchDive = viewModel::fetchDive,
             onDeleteDive = viewModel::deleteDive,
             onDismissDeleteError = viewModel::dismissDeleteError,

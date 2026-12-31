@@ -25,9 +25,11 @@ data class GeoCoordinates(
     @FloatRange(from = -180.0, to = 180.0) val longitude: Double,
 ) {
     companion object {
-        fun fromNullable(latitude: Double?, longitude: Double?): GeoCoordinates? {
-            if (latitude == null || longitude == null) return null
-            return GeoCoordinates(latitude = latitude, longitude = longitude)
+        fun fromNullable(latitude: Double?, longitude: Double?): GeoCoordinates? = when {
+            latitude == null || longitude == null -> null
+            latitude == 0.0 && longitude == 0.0 -> null // null island
+            latitude !in -90.0..90.0 || longitude !in -180.0..180.0 -> null
+            else -> GeoCoordinates(latitude = latitude, longitude = longitude)
         }
     }
 }

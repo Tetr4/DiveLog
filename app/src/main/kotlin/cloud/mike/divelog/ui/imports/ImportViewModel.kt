@@ -74,7 +74,7 @@ class ImportViewModel(
                 selectDives = ::showAndWaitForDivesSelection,
                 onProgress = { progress -> transferState.update { TransferState.Loading(progress) } },
             )
-            diveRepo.addDives(dives)
+            diveRepo.importDives(dives)
             transferState.update { TransferState.Success(dives.size) }
         } catch (e: CancellationException) {
             throw e // Sheet was closed
